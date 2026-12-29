@@ -2,6 +2,8 @@
 
 **A habit tracking and building app.** One tap per habit, one screen a day — small enough to actually use, effective enough to bring value.
 
+**▶ Try it:** [web-production-b1c719.up.railway.app](https://web-production-b1c719.up.railway.app/) — sign up on your phone, then add it to your home screen.
+
 Built by [@kylet1975](https://github.com/kylet1975).
 
 Make it painless to track the handful of habits you actually care about on your phone. Pick from a short library of templates (or build your own), commit each morning to the habits you're taking on today, log them in one tap, and watch honest streaks fill in. Reminders land where you already look. No points, no badges — just honest counts.
@@ -170,6 +172,8 @@ docs/
 - **SMS reminders** as an alternative to push.
 - **Agentic customization** — let an assistant set up and tune habits for you. The service layer is already shaped for it; see [docs/03-architecture.md §12](docs/03-architecture.md#12--deferred-agentic-surface-v2).
 
-## Contributing
+## Feedback
 
-Issues and pull requests are welcome. Please run `python manage.py test` before opening a PR, and keep every new screen's empty and error states in mind.
+Found a bug or have an idea? [Open an issue](https://github.com/kylet1975/Tally/issues).
+
+Copyright © 2026 Kyle Tasker. All rights reserved. The source is public to read; it is not licensed for reuse.
