@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load cadence_tags %}
+{% block title %}{{ tracker.name }} · Analytics · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:stats' %}">‹ Analytics</a>
+      <span class="title">{{ tracker.name }}</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <header class="habit-detail-head">
+        <div class="habit-detail-head__icon">
+          {% if tracker.template.icon %}{{ tracker.template.icon }}{% else %}·{% endif %}
+        </div>
+        <div>
+          <h1 class="habit-detail-head__name">{{ tracker.name }}</h1>
+          <p class="habit-detail-head__sub">
+            {{ tracker.target }} {{ tracker.unit }} · {{ tracker.cadence|cadence_label }}
+          </p>
+        </div>
+      </header>
+
+      <div class="stat-grid stat-grid--two">
+        <div class="stat">
+          <div class="stat__value">🔥 {{ current_streak }}</div>
+          <div class="stat__label">Current streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value">{{ longest_streak }}</div>
+          <div class="stat__label">Longest streak</div>
+        </div>
+      </div>
+
+      <div class="list-group__label">Completion rate</div>
+      <div class="list-group">
+        <div class="list-group__row">
+          <span>Last 14 days</span>
+          <span class="chev" style="color: var(--ink);">{% if rate_14 is not None %}{{ rate_14 }}%{% else %}—{% endif %}</span>
+        </div>
+        <div class="list-group__row">
+          <span>Last 30 days</span>
+          <span class="chev" style="color: var(--ink);">{% if rate_30 is not None %}{{ rate_30 }}%{% else %}—{% endif %}</span>
+        </div>
+        <div class="list-group__row">
+          <span>All time</span>
+          <span class="chev" style="color: var(--ink);">{% if rate_all is not None %}{{ rate_all }}%{% else %}—{% endif %}</span>
+        </div>
+      </div>
+
+      {% if best_weekday or best_hour %}
+        <div class="list-group__label">When you're doing this</div>
+        <div class="list-group">
+          {% if best_weekday %}
+            <div class="list-group__row">
+              <span>Most-logged day</span>
+              <span class="chev" style="color: var(--ink);">{{ best_weekday }}</span>
+            </div>
+          {% endif %}
+          {% if best_hour %}
+            <div class="list-group__row">
+              <span>Most-logged time</span>
+              <span class="chev" style="color: var(--ink);">{{ best_hour }}</span>
+            </div>
+          {% endif %}
+          <div class="list-group__row">
+            <span>Days logged</span>
+            <span class="chev" style="color: var(--ink);">{{ total_logged }}</span>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if total_logged %}
+        <div class="list-group__label">Time of day</div>
+        <div class="hour-hist" role="img" aria-label="Logs per hour of day">
+          {% for bar in hour_bars %}
+            <div
+              class="hour-hist__bar"
+              style="--h: {{ bar.height_pct }}%;"
+              title="{{ bar.hour }}:00 — {{ bar.count }} log{{ bar.count|pluralize }}"
+            ></div>
+          {% endfor %}
+        </div>
+        <div class="hour-hist__axis">
+          <span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span>
+        </div>
+      {% endif %}
+
+      {% if notes %}
+        <div class="list-group__label">Notes</div>
+        <div class="note-timeline">
+          {% for entry in notes %}
+            <div class="note-timeline__row">
+              <div class="note-timeline__date">{{ entry.entry_date|date:"M j" }}</div>
+              <div class="note-timeline__body">{{ entry.note }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <a class="btn btn-ghost" href="{% url 'habits:edit' tracker.id %}" style="margin-top: 20px;">
+        Edit this habit
+      </a>
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='analytics' %}
+{% endblock %}

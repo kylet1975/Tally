@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Offline · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="hero-block">
+      <div class="hero-mark" style="background: var(--muted);">◯</div>
+      <h1>You're offline</h1>
+      <p>
+        Tally can't reach the internet right now. Any taps you make will be
+        logged when you're back online.
+      </p>
+    </div>
+
+    <div class="screen-inner">
+      <a class="btn btn-primary" href="/today/">Try Today again</a>
+    </div>
+  </div>
+{% endblock %}

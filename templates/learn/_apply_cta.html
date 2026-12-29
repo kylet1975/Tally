@@ -1,0 +1,30 @@
+{% comment %}
+  Phase Q — "Apply to one of your habits" picker, included from
+  _lesson_base.html. Requires `lesson`, `active_trackers`, and
+  `has_apply_block`; hidden for lessons without an apply flow
+  (currently: breaking-bad-habits).
+{% endcomment %}
+{% if has_apply_block %}
+  <section class="apply-cta" aria-labelledby="apply-cta-h">
+    <h2 id="apply-cta-h" class="apply-cta__head">Apply to one of your habits</h2>
+    {% if active_trackers %}
+      <form method="post" action="{% url 'learn:apply' lesson.slug %}" class="apply-cta__form">
+        {% csrf_token %}
+        <label class="apply-cta__label" for="apply-cta-tracker">Pick a habit</label>
+        <select id="apply-cta-tracker" name="tracker" class="apply-cta__select" required>
+          {% for tracker in active_trackers %}
+            <option value="{{ tracker.slug }}">{{ tracker.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary apply-cta__submit">Apply this lesson</button>
+      </form>
+    {% else %}
+      <p class="apply-cta__empty">
+        You don't have any active habits yet — add one from
+        <a href="{% url 'habits:library' %}">the library</a> or
+        <a href="{% url 'habits:new' %}">create your own</a>, then come back
+        to apply this lesson.
+      </p>
+    {% endif %}
+  </section>
+{% endif %}

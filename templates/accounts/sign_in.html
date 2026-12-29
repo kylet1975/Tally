@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      <a class="back" href="{% url 'accounts:welcome' %}">‹ Back</a>
+      <span class="title">Sign in</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">Welcome back</h2>
+      <p class="screen-sub">Pick up where you left off.</p>
+
+      {% include "_partials/_messages.html" %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <ul class="errorlist" style="margin-bottom:10px;">
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+
+        {% with field=form.username %}{% include "_partials/_form_field.html" %}{% endwith %}
+        {% with field=form.password %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+
+      <a class="btn btn-ghost" href="{% url 'accounts:sign_up' %}">New here? Create an account</a>
+      <a class="btn btn-ghost" href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
+    </div>
+  </div>
+{% endblock %}

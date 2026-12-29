@@ -1,0 +1,116 @@
+{% comment %}
+Phase R.4 — three visual states per row:
+
+1. Not armed (habit's auto-arm pattern doesn't match today AND no explicit
+   ArmedDay row exists). Shows the habit name + a small "Turn on" button.
+   Tapping fires an HTMX POST to arm_entry (does NOT log an entry).
+2. Armed, not done. Shows name + empty checkbox. Tap → log_entry (which
+   stays on this row as a toggle; see state 3 for undo).
+3. Done. Shows name + checked checkbox, slightly dimmed. Tap → log_entry
+   again toggles off (back to state 2 — the ArmedDay row persists).
+
+Auto-armed habits (pattern-match today) render in state 2 on first load.
+
+Row is wrapped in habit-row-wrap so the swipe-right-to-focus gesture
+still works. The note editor appears after a log, unchanged from M.1.
+{% endcomment %}
+<div
+  class="habit-row-wrap"
+  id="habit-row-{{ row.tracker.id }}"
+  x-data="{ noteOpen: false }"
+  data-swipe-focus="{% url 'habits:focus_detail' row.tracker.slug %}"
+>
+  <div
+    class="habit-row habit-row--r4
+      {% if row.is_done_today %}is-done{% endif %}
+      {% if not row.is_required_today %}is-not-armed{% endif %}"
+  >
+    <a
+      class="habit-row__tap"
+      href="{% url 'habits:focus_detail' row.tracker.slug %}"
+      aria-label="Open {{ row.tracker.name }} details"
+    >
+      <span class="habit-row__icon" aria-hidden="true">
+        {% if row.tracker.template.icon %}{{ row.tracker.template.icon }}{% else %}·{% endif %}
+      </span>
+
+      <div class="habit-row__body">
+        <div class="habit-row__name">{{ row.tracker.name }}</div>
+        <div class="row-meta">
+        <div class="day-strip{% if not row.is_required_today %} day-strip--dim{% endif %}" aria-hidden="true">
+          {% for cell in row.day_cells %}
+            <span
+              class="day-strip__cell{% if row.is_required_today and cell.required %} is-on{% endif %}{% if row.is_required_today and cell.is_today %} is-today{% endif %}"
+            >{{ cell.letter }}</span>
+          {% endfor %}
+        </div>
+        {% if row.tracker.reminder_time %}
+          <span class="reminder-chip" aria-label="Reminder at {{ row.tracker.reminder_time|time:'g:i A' }}">
+            <span class="reminder-chip__bell" aria-hidden="true">⏰</span>{{ row.tracker.reminder_time|time:"g:i A" }}
+          </span>
+        {% endif %}
+        {% if row.current_streak %}
+          <span class="streak-chip" aria-label="{{ row.current_streak }} day streak">
+            <span class="streak-chip__flame" aria-hidden="true">🔥</span>{{ row.current_streak }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    </a>
+
+    {% if row.is_required_today %}
+      {# Armed — show the done checkbox. Tap toggles done/not-done. #}
+      <button
+        class="habit-row__check"
+        type="button"
+        hx-post="{% url 'habits:log_entry' row.tracker.id %}"
+        hx-target="#habit-row-{{ row.tracker.id }}"
+        hx-swap="outerHTML"
+        aria-pressed="{% if row.is_done_today %}true{% else %}false{% endif %}"
+        aria-label="{% if row.is_done_today %}Un-mark{% else %}Mark{% endif %} '{{ row.tracker.name }}' as done"
+      >
+        {% if row.is_done_today %}
+          <span class="habit-row__check-mark" aria-hidden="true">✓</span>
+        {% endif %}
+      </button>
+    {% else %}
+      {# Not armed — show an iOS-style toggle in the OFF position. Tap arms. #}
+      <button
+        class="habit-row__arm-switch"
+        type="button"
+        role="switch"
+        aria-checked="false"
+        hx-post="{% url 'habits:arm_entry' row.tracker.id %}"
+        hx-target="#habit-row-{{ row.tracker.id }}"
+        hx-swap="outerHTML"
+        aria-label="Turn on '{{ row.tracker.name }}' for today"
+      >
+        <span class="habit-row__arm-switch__track" aria-hidden="true"></span>
+      </button>
+    {% endif %}
+  </div>
+
+  {% if row.reward_unlocked %}
+    <div class="reward-toast" role="status">
+      <span class="reward-toast__icon" aria-hidden="true">🎁</span>
+      Reward unlocked: {{ row.reward_unlocked.target_label }}
+    </div>
+  {% endif %}
+
+  {% if row.today_entry %}
+    <div class="habit-row__note-row">
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm habit-row__note-toggle"
+        @click="noteOpen = !noteOpen"
+        :aria-expanded="noteOpen.toString()"
+      >
+        <span x-show="!noteOpen">{% if row.today_entry.note %}✎ Edit note{% else %}+ Add a note{% endif %}</span>
+        <span x-show="noteOpen" x-cloak>Close</span>
+      </button>
+      <div x-show="noteOpen" x-cloak>
+        {% include "habits/_entry_note.html" with entry=row.today_entry %}
+      </div>
+    </div>
+  {% endif %}
+</div>

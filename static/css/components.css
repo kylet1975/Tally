@@ -1,0 +1,1362 @@
+/*
+ * Shared components. Ported from the demo's inline styles so the Django app
+ * matches the demo pixel-for-pixel. Keep this file small — screen-specific
+ * styles belong in a per-screen file.
+ */
+
+/* ---------- Layout ---------- */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-shell {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-inner {
+  padding: 8px 0 32px;
+  flex: 1;
+}
+
+.screen-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 8px 0 2px;
+}
+.screen-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 20px;
+}
+
+/* ---------- App header (sub-screens) ---------- */
+
+.appheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 4px;
+  margin-bottom: 4px;
+}
+.appheader .back {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 4px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.appheader .title { font-weight: 600; font-size: 14px; }
+.appheader .right { width: 40px; text-align: right; }
+
+/* ---------- Hero (welcome) ---------- */
+
+.hero-block { padding: 40px 24px 20px; text-align: center; }
+.hero-mark {
+  width: 72px; height: 72px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  margin: 24px auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 30px;
+}
+.hero-block h1 {
+  font-size: 28px;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+.hero-block p { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 500;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+}
+.btn + .btn { margin-top: 10px; }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+
+/* ---------- Form fields ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.field label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.field input,
+.field select,
+.field textarea {
+  font: inherit;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.field .helptext {
+  font-size: 11px;
+  color: var(--muted);
+}
+.field .errorlist {
+  color: var(--danger);
+  list-style: none;
+  padding: 0;
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+.field.has-error input,
+.field.has-error select,
+.field.has-error textarea {
+  border-color: var(--danger);
+}
+
+/* ---------- Flash messages ---------- */
+
+.messages {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.messages li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 6px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.messages li.success { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.messages li.error   { border-color: var(--danger); color: var(--danger); }
+.messages li.warning { border-color: var(--warn);   color: var(--warn); background: var(--warn-soft); }
+
+/* ---------- Inline helper text ---------- */
+
+.footnote {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+/* ---------- Search input (library) ---------- */
+
+.search {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  margin-bottom: 14px;
+}
+.search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+/* ---------- Chip row (library categories) ---------- */
+
+.chip-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* ---------- Template card (library) ---------- */
+
+.template {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  margin-bottom: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s;
+}
+.template:hover { border-color: var(--accent); }
+.template .icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.template .body { flex: 1; min-width: 0; }
+.template h4 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+.template p { margin: 0; color: var(--muted); font-size: 12px; }
+
+/* The "Build a custom habit" card sits at the end of the list and uses a
+   dashed border so it reads as "create" rather than "pick existing". */
+.template--custom {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* ---------- Empty state ---------- */
+
+.empty-state {
+  padding: 24px 16px;
+  text-align: center;
+  border: 1px dashed var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.empty-state p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Form field row (target + unit side-by-side) ---------- */
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ---------- Today screen ---------- */
+
+.today-greeting {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.today-date {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 2px 0 18px;
+}
+
+.section-head {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 24px 0 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.section-head__meta {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---------- Phase L — iOS large-title header ---------- */
+
+.app-header-lg {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 4px 6px;
+}
+.app-header-lg__mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--accent);
+}
+.app-header-lg__title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1;
+}
+
+/* ---------- Phase L — today date strip ---------- */
+
+.today-strip { margin: 10px 0 20px; }
+.today-strip__date {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin: 0;
+  color: var(--muted);
+  text-transform: none;
+}
+.today-strip__sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
+/* ---------- Phase L — habit row (toggle switch on the right) ---------- */
+
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 8px 0 18px;
+}
+.habit-list__hint {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  margin: 6px 0 24px;
+}
+
+.habit-row-wrap:not(:last-child) { border-bottom: 0.33px solid var(--rule); }
+.habit-row-wrap { background: var(--surface); }
+
+.habit-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  min-height: 72px;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: opacity .15s;
+}
+.habit-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+.habit-row.is-off-day { opacity: 0.4; }
+
+.habit-row__icon {
+  font-size: 34px;
+  line-height: 1;
+  text-align: center;
+}
+.habit-row__body { min-width: 0; }
+.habit-row__name {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.habit-row.is-done .habit-row__name { color: var(--muted); font-weight: 400; }
+
+.row-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--warn);
+  font-variant-numeric: tabular-nums;
+}
+.streak-chip__flame { font-size: 12px; }
+
+/* Phase M.1 — reminder-time chip on the Today row */
+.reminder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.reminder-chip__bell { font-size: 11px; }
+
+.day-strip { display: flex; gap: 8px; }
+.day-strip__cell {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--rule);
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  min-width: 10px;
+  text-align: center;
+  transition: color .15s, font-weight .15s;
+}
+/* Armed cells — iOS Clock-style brighten. Pattern-match days jump to
+ * full ink (max contrast), today stays in accent. */
+.day-strip__cell.is-on {
+  color: var(--ink);
+  font-weight: 700;
+}
+.day-strip__cell.is-today {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* iOS-style toggle switch. Pure CSS, keyboard-focusable, aria-pressed
+   drives the on state so it works with HTMX swapping the button. */
+.toggle {
+  width: 51px;
+  height: 31px;
+  border-radius: 999px;
+  background: var(--toggle-off);
+  position: relative;
+  flex: none;
+  transition: background-color .18s ease;
+  pointer-events: none; /* taps go to the row button */
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,.2), 0 0 1px rgba(0,0,0,.4);
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.3);
+}
+.habit-row.is-done .toggle { background: var(--accent); }
+.habit-row.is-done .toggle::after { transform: translateX(20px); }
+
+/* ---------- Phase L — bottom tab bar ---------- */
+
+body { padding-bottom: env(safe-area-inset-bottom); }
+
+.tab-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.33px solid var(--rule);
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  z-index: 50;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-bar__item {
+  flex: 0 0 auto;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  color: var(--muted);
+  background: var(--surface);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 500;
+  transition: transform .12s ease, background-color .15s;
+}
+.tab-bar__item:active { transform: scale(0.96); }
+.tab-bar__item.is-active {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.tab-bar__item.is-active .tab-bar__icon { color: var(--accent-ink); }
+.tab-bar__icon {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  display: block;
+}
+
+/* reserve space so the tab bar doesn't cover the last row */
+.has-tab-bar { padding-bottom: 72px; }
+
+/* ---------- Phase L — settings list (iOS grouped-inset style) ---------- */
+
+.list-group {
+  background: var(--surface);
+  border-radius: 12px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+.list-group__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+  min-height: 48px;
+}
+.list-group__row + .list-group__row {
+  border-top: 0.33px solid var(--rule);
+}
+.list-group__row:hover { background: var(--surface-2); }
+.list-group__row .chev { color: var(--muted); font-size: 18px; }
+.list-group__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 24px 16px 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.signed-in-as {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin: 24px 0 4px;
+}
+
+/* ---------- Phase K — per-entry journal note ---------- */
+.habit-row-wrap { border-bottom: 1px solid var(--rule); }
+.habit-row-wrap .habit-row { border-bottom: 0; }
+.habit-row__note-row {
+  padding: 0 4px 10px;
+  margin-top: -6px;
+}
+.habit-row__note-toggle {
+  padding: 2px 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.habit-row__note-toggle:hover { color: var(--accent); }
+.entry-note { margin-top: 6px; }
+.entry-note__textarea {
+  width: 100%;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+  min-height: 48px;
+}
+.entry-note__textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.entry-note__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+.entry-note__saved {
+  font-size: 11px;
+  color: var(--muted);
+}
+.btn-sm { padding: 4px 10px; font-size: 13px; }
+
+/* ---------- Phase N — habit cards on Analytics ---------- */
+
+.stat-grid--compact .stat { padding: 10px 8px; }
+.stat-grid--compact .stat__value { font-size: 20px; }
+.stat-grid--two { grid-template-columns: repeat(2, 1fr); }
+
+.habit-card-grid {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0 0 18px;
+}
+.habit-card {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: var(--ink);
+  min-height: 60px;
+}
+.habit-card + .habit-card { border-top: 0.33px solid var(--rule); }
+.habit-card:hover { background: var(--surface-2); }
+.habit-card__icon { font-size: 26px; text-align: center; line-height: 1; }
+.habit-card__name { font-size: 16px; font-weight: 500; }
+.habit-card__meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.habit-card__right { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- Phase N — per-habit detail header ---------- */
+
+.habit-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 2px 18px;
+}
+.habit-detail-head__icon { font-size: 44px; line-height: 1; }
+.habit-detail-head__name {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--ink);
+}
+.habit-detail-head__sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
+/* ---------- Phase N — hour-of-day histogram ---------- */
+
+.hour-hist {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 14px 10px 10px;
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  align-items: end;
+  gap: 2px;
+  height: 90px;
+  margin: 6px 0 4px;
+}
+.hour-hist__bar {
+  width: 100%;
+  min-height: 2px;
+  height: max(var(--h), 2px);
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  opacity: .55;
+  transition: opacity .15s;
+}
+.hour-hist__bar:hover { opacity: 1; }
+.hour-hist__axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 0 4px;
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Phase N — notes timeline ---------- */
+
+.note-timeline {
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0 0 20px;
+}
+.note-timeline__row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+  align-items: start;
+}
+.note-timeline__row + .note-timeline__row { border-top: 0.33px solid var(--rule); }
+.note-timeline__date {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 1px;
+}
+.note-timeline__body {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+/* ---------- Stats tiles ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+.stat {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.stat__value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat__label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.stats-row-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0 10px;
+}
+
+/* ---------- Install walkthrough (Phase F) ---------- */
+
+.walkthrough-step {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.step-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.walkthrough-step h4 { margin: 0 0 4px; font-size: 14px; }
+.walkthrough-step p { margin: 0; color: var(--muted); font-size: 13px; }
+
+/* Suppresses flash-of-un-Alpine-evaluated content on install button. */
+[x-cloak] { display: none !important; }
+
+/* ---------- Push nudge banner (Today) ---------- */
+
+.push-banner {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.push-banner__text { font-size: 14px; color: var(--ink); }
+.push-banner__text strong { font-weight: 600; }
+.push-banner__text div { color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
+.push-banner__actions {
+  display: flex;
+  gap: 8px;
+}
+.push-banner__actions .btn { width: auto; flex: 1; padding: 8px 12px; }
+
+/* ---------- Settings toggle rows ---------- */
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  margin-bottom: 8px;
+}
+.toggle-row__label { font-weight: 600; font-size: 15px; }
+.toggle-row__sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.switch { position: relative; display: inline-block; width: 44px; height: 26px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch__track {
+  position: absolute;
+  inset: 0;
+  background: var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.switch__track::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  transition: left .15s;
+}
+.switch input:checked + .switch__track { background: var(--accent); }
+.switch input:checked + .switch__track::after { left: 21px; }
+.switch input:focus-visible + .switch__track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Calendar provider cards (Phase H) ---------- */
+
+.provider-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  margin-bottom: 8px;
+  gap: 12px;
+}
+.provider-card__body { min-width: 0; flex: 1; }
+.provider-card__body h4 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+.provider-card__body .meta { font-size: 12px; color: var(--muted); }
+
+.provider-card__actions .btn {
+  width: auto;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.provider-card__actions form { display: inline; }
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  font-weight: 600;
+}
+.tag--ok { background: var(--accent-soft); color: var(--accent); }
+.tag--warn { background: var(--warn-soft); color: var(--warn); }
+
+/* ---------- Heatmap ---------- */
+
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.heatmap .cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+}
+.heatmap .cell.l1 { background: #d6e8df; border-color: #c0dcd0; }
+.heatmap .cell.l2 { background: #9fcbb6; border-color: #87bba3; }
+.heatmap .cell.l3 { background: #6cb097; border-color: #54a085; }
+.heatmap .cell.l4 { background: var(--accent); border-color: var(--accent); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .heatmap .cell.l1 { background: #1f2a27; border-color: #253431; }
+  :root:not([data-theme="light"]) .heatmap .cell.l2 { background: #2e4a40; border-color: #345449; }
+  :root:not([data-theme="light"]) .heatmap .cell.l3 { background: #4a7f6a; border-color: #538f78; }
+}
+:root[data-theme="dark"] .heatmap .cell.l1 { background: #1f2a27; border-color: #253431; }
+:root[data-theme="dark"] .heatmap .cell.l2 { background: #2e4a40; border-color: #345449; }
+:root[data-theme="dark"] .heatmap .cell.l3 { background: #4a7f6a; border-color: #538f78; }
+
+/* ---------- Day-of-week chip row (flexible cadence form widget) ---------- */
+.day-chips {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+.day-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  background: var(--surface);
+  position: relative;
+}
+.day-chip input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.day-chip:has(input:checked) {
+  background: var(--accent);
+  color: var(--accent-contrast, #0a0a0a);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- Phase P — Learn tab ---------- */
+
+.learn-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+.learn-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.learn-card:active { transform: scale(0.99); }
+.learn-card__num {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 14px;
+}
+.learn-card__body { flex: 1; min-width: 0; }
+.learn-card__title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+.learn-card__hook {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.learn-card__meta {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+.learn-credit {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  margin-top: 24px;
+}
+
+.lesson-head { margin: 16px 0 20px; }
+.lesson-head__eyebrow {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.lesson-head__title {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.lesson-head__hook {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0;
+}
+.lesson-body {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 68ch;
+}
+.lesson-body p { margin: 0 0 16px; }
+.lesson-body p:last-child { margin-bottom: 0; }
+
+.apply-cta {
+  margin: 24px 0 8px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.apply-cta__head {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+.apply-cta__form { display: flex; flex-direction: column; gap: 10px; }
+.apply-cta__label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.apply-cta__select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+}
+.apply-cta__submit { align-self: flex-start; }
+.apply-cta__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.apply-block {
+  margin: 12px 0 20px;
+  padding: 16px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent, var(--ink));
+  border-radius: 10px;
+}
+.apply-block__eyebrow {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.apply-block__eyebrow a { color: var(--muted); text-decoration: underline; }
+.apply-block__head {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.apply-block__sub {
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+  margin: 0 0 10px;
+}
+.apply-block__sub.apply-block__note { color: var(--muted); }
+.apply-block__form { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.apply-block__label { font-size: 12px; color: var(--muted); }
+.apply-block__input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  width: 100%;
+}
+.apply-block__anchor { display: inline-block; margin-top: 4px; }
+
+.lesson-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 28px;
+}
+.lesson-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  min-width: 0;
+}
+.lesson-nav__link--next { text-align: right; }
+.lesson-nav__dir {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: none;
+}
+.lesson-nav__title {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Phase M.1 — habit focus page ---------- */
+
+.focus-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0 8px;
+}
+.focus-head__icon {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+.focus-head__meta { min-width: 0; }
+.focus-head__name {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+.focus-head__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--warn);
+  margin-top: 2px;
+}
+
+.focus-edit__card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 8px 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.focus-edit__card .field { margin: 0; }
+.focus-edit__card .btn { margin-top: 6px; }
+
+/* Phase R.4 — three-state habit row (not-armed / armed / done) */
+.habit-row--r4 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-radius: 14px;
+  width: 100%;
+  text-align: left;
+}
+/* The whole left+middle portion is a tap target that opens the focus
+ * page. Only the right-side control (toggle or checkbox) escapes this. */
+.habit-row__tap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.habit-row__tap:active { opacity: 0.85; }
+.habit-row--r4.is-not-armed {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.habit-row--r4.is-done {
+  opacity: 0.72;
+}
+.habit-row__check {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color .12s, border-color .12s;
+}
+.habit-row__check[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.habit-row__check-mark {
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+}
+/* iOS Clock-style toggle, OFF state. Tap to arm via HTMX; the server
+ * then swaps the row and the toggle is replaced by a checkbox. */
+.habit-row__arm-switch {
+  flex: 0 0 auto;
+  width: 51px;
+  height: 31px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  display: block;
+}
+.habit-row__arm-switch__track {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--rule) 60%, transparent);
+  border-radius: 999px;
+  transition: background-color .15s;
+}
+.habit-row__arm-switch__track::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 27px; height: 27px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: left .15s;
+}
+.habit-row__arm-switch:active .habit-row__arm-switch__track::after {
+  width: 32px;
+}
+
+/* Day strip dimmed when the habit isn't armed today — mirrors iOS Clock's
+ * "alarm off, days faded" look. */
+.day-strip--dim .day-strip__cell {
+  color: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+
+/* Phase R.2 — pick-today review link + pick-row styling */
+.pick-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  margin: 8px 0 12px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 14px;
+}
+.pick-nudge:active { transform: scale(0.99); }
+.pick-row {
+  gap: 12px;
+}
+.pick-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+  margin: 0;
+}
+.pick-row__icon {
+  font-size: 22px;
+  width: 28px;
+  text-align: center;
+}
+.pick-row__name {
+  flex: 1;
+  color: var(--ink);
+}
+
+/* Phase M.2 — reward toast under a just-completed row */
+.reward-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.reward-toast__icon { font-size: 16px; }
+

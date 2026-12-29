@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Link expired · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="hero-block">
+      <div class="hero-mark" style="background: var(--warn);">!</div>
+      <h1>Link didn't work</h1>
+      <p>
+        That verification link is invalid or expired. Verification links are
+        good for 3 days.
+      </p>
+    </div>
+
+    <div class="screen-inner">
+      <a class="btn btn-primary" href="{% url 'accounts:sign_in' %}">Sign in and resend</a>
+      <a class="btn btn-ghost" href="{% url 'accounts:welcome' %}">Back to welcome</a>
+    </div>
+  </div>
+{% endblock %}

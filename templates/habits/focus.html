@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ tracker.name }} · Focus · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:today' %}">‹ Today</a>
+      <span class="title">{{ tracker.name }}</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <header class="focus-head">
+        <div class="focus-head__icon" aria-hidden="true">
+          {% if tracker.template.icon %}{{ tracker.template.icon }}{% else %}·{% endif %}
+        </div>
+        <div class="focus-head__meta">
+          <h1 class="focus-head__name">{{ tracker.name }}</h1>
+          {% if current_streak %}
+            <span class="focus-head__streak" aria-label="{{ current_streak }} day streak">
+              <span aria-hidden="true">🔥</span> {{ current_streak }}-day streak
+            </span>
+          {% endif %}
+        </div>
+      </header>
+
+      {% include "_partials/_messages.html" %}
+
+      {% include "habits/_apply_lesson.html" %}
+
+      <form method="post" class="focus-edit" novalidate>
+        {% csrf_token %}
+
+        <div class="list-group__label">Edit habit</div>
+        <div class="focus-edit__card">
+          {% with field=form.name %}{% include "_partials/_form_field.html" %}{% endwith %}
+          {% with field=form.why %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+          <div class="field-row">
+            {% with field=form.target %}{% include "_partials/_form_field.html" %}{% endwith %}
+            {% with field=form.unit %}{% include "_partials/_form_field.html" %}{% endwith %}
+          </div>
+
+          <div x-data="{ pattern: '{{ form.cadence_pattern.value|default:form.cadence_pattern.initial }}' }">
+            {% with field=form.cadence_pattern %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+            <div x-show="pattern === 'custom'" x-cloak class="field">
+              <label>{{ form.cadence_days.label }}</label>
+              <div class="day-chips">
+                {% for checkbox in form.cadence_days %}
+                  <label class="day-chip">
+                    {{ checkbox.tag }}
+                    <span>{{ checkbox.choice_label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              {% if form.cadence_days.errors %}
+                <ul class="errorlist">
+                  {% for error in form.cadence_days.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          </div>
+
+          {% with field=form.reminder_time %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+          <datalist id="unit-suggestions">
+            <option value="minutes"></option>
+            <option value="cups"></option>
+            <option value="pages"></option>
+            <option value="session"></option>
+            <option value="things"></option>
+            <option value="line"></option>
+            <option value="night"></option>
+            <option value="applications"></option>
+          </datalist>
+
+          <button class="btn btn-primary" type="submit">Save changes</button>
+        </div>
+      </form>
+
+      <div class="list-group__label" id="reward-anchor">Reward if completed</div>
+      {% if reward %}
+        <div class="list-group">
+          <div class="list-group__row">
+            <span>🎁 {{ reward.target_label }}{% if reward.is_text_target %} <span class="footnote" style="margin: 0;">(nudge only)</span>{% endif %}</span>
+            <form method="post" action="{% url 'habits:condition_remove' tracker.slug 'completed' %}" style="margin: 0;">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit">Remove</button>
+            </form>
+          </div>
+        </div>
+        <p class="footnote" style="text-align: left; margin: 4px 0 20px;">
+          When you finish {{ tracker.name }}, we'll surface this as unlocked.
+        </p>
+      {% else %}
+        {% if reward_form %}
+          <form method="post" action="{% url 'habits:condition_add' tracker.slug 'completed' %}" class="focus-edit__card" style="margin-bottom: 20px;">
+            {% csrf_token %}
+            {% with field=reward_form.target_value %}{% include "_partials/_form_field.html" %}{% endwith %}
+            {% include "habits/_condition_datalist.html" with form=reward_form %}
+            <button class="btn btn-primary" type="submit">Link reward</button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      <div class="list-group__label">Required if skipped</div>
+      {% if consequence %}
+        <div class="list-group">
+          <div class="list-group__row">
+            <span>⚠️ {{ consequence.target_label }}{% if consequence.is_text_target %} <span class="footnote" style="margin: 0;">(nudge only)</span>{% endif %}</span>
+            <form method="post" action="{% url 'habits:condition_remove' tracker.slug 'skipped' %}" style="margin: 0;">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit">Remove</button>
+            </form>
+          </div>
+          {% if not consequence.is_text_target %}
+            <div class="list-group__row">
+              <span>Grace period</span>
+              <span class="chev" style="color: var(--ink);">{{ consequence.grace_days }} day{{ consequence.grace_days|pluralize }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <p class="footnote" style="text-align: left; margin: 4px 0 20px;">
+          {% if consequence.is_text_target %}
+            Skip {{ tracker.name }} and we'll nudge you to {{ consequence.target_text }} —
+            no automatic streak break, but it's on your mind.
+          {% else %}
+            Skip {{ tracker.name }} and you'll need to log {{ consequence.target.name }}
+            within {{ consequence.grace_days }} day{{ consequence.grace_days|pluralize }}
+            or the streak breaks.
+          {% endif %}
+        </p>
+      {% else %}
+        {% if consequence_form %}
+          <form method="post" action="{% url 'habits:condition_add' tracker.slug 'skipped' %}" class="focus-edit__card" style="margin-bottom: 20px;">
+            {% csrf_token %}
+            {% with field=consequence_form.target_value %}{% include "_partials/_form_field.html" %}{% endwith %}
+            {% include "habits/_condition_datalist.html" with form=consequence_form %}
+            {% with field=consequence_form.grace_days %}{% include "_partials/_form_field.html" %}{% endwith %}
+            <button class="btn btn-primary" type="submit">Link consequence</button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      <div class="list-group__label">More</div>
+      <div class="list-group">
+        <a class="list-group__row" href="{% url 'habits:habit_analytics' tracker.slug %}">
+          <span>View full analytics</span>
+          <span class="chev">›</span>
+        </a>
+        <a class="list-group__row" href="{% url 'habits:archive' tracker.id %}">
+          <span>Archive this habit</span>
+          <span class="chev">›</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='habits' %}
+{% endblock %}

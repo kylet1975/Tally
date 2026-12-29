@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tally — Clickable Demo</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --surface-2: #f6f3ec;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --muted: #6b6b6b;
+    --rule: #e6e2d9;
+    --accent: #2f5d50;
+    --accent-ink: #ffffff;
+    --accent-soft: #eaf1ee;
+    --warn: #a85a1a;
+    --warn-soft: #f6e9d8;
+    --danger: #a33a3a;
+    --code-bg: #f4f1ec;
+    --tag-bg: #f4ede0;
+    --tag-ink: #7a5a10;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+    --phone-bg: #121318;
+    --phone-screen: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161a;
+      --surface: #1c1f24;
+      --surface-2: #22262c;
+      --ink: #ececec;
+      --ink-soft: #c9c9c9;
+      --muted: #9aa0a6;
+      --rule: #2a2e35;
+      --accent: #7bc0a8;
+      --accent-ink: #0e1512;
+      --accent-soft: #1f2a27;
+      --warn: #e2b574;
+      --warn-soft: #2a2418;
+      --danger: #e58a8a;
+      --code-bg: #22262c;
+      --tag-bg: #2a2418;
+      --tag-ink: #e2c07a;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+      --phone-bg: #000000;
+      --phone-screen: #0f1115;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161a;
+    --surface: #1c1f24;
+    --surface-2: #22262c;
+    --ink: #ececec;
+    --ink-soft: #c9c9c9;
+    --muted: #9aa0a6;
+    --rule: #2a2e35;
+    --accent: #7bc0a8;
+    --accent-ink: #0e1512;
+    --accent-soft: #1f2a27;
+    --warn: #e2b574;
+    --warn-soft: #2a2418;
+    --danger: #e58a8a;
+    --code-bg: #22262c;
+    --tag-bg: #2a2418;
+    --tag-ink: #e2c07a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+    --phone-bg: #000000;
+    --phone-screen: #0f1115;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); margin: 0; padding: 0; }
+  body {
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Layout: stage + behind panel ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+    min-height: 100vh;
+  }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+
+  .top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .scene-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .scene-nav button {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .scene-nav button:hover { border-color: var(--accent); color: var(--ink); }
+  .scene-nav button.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .theme-toggle {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  .stage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 12px;
+  }
+
+  /* ---------- Phone frame ---------- */
+  .phone {
+    width: 360px;
+    max-width: 100%;
+    background: var(--phone-bg);
+    border-radius: 36px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .phone::before {
+    content: "";
+    position: absolute;
+    top: 14px; left: 50%;
+    transform: translateX(-50%);
+    width: 110px; height: 18px;
+    background: var(--phone-bg);
+    border-radius: 0 0 14px 14px;
+    z-index: 2;
+  }
+  .phone-screen {
+    background: var(--phone-screen);
+    color: var(--ink);
+    border-radius: 26px;
+    height: 720px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 10px 20px 4px;
+    height: 32px;
+  }
+  .status-bar .time { font-weight: 600; color: var(--ink); }
+
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: none;
+    flex-direction: column;
+  }
+  .screen.active { display: flex; }
+  .screen-inner {
+    padding: 8px 20px 100px;
+    flex: 1;
+  }
+
+  /* ---------- Reusable UI ---------- */
+  .screen-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 8px 0 2px;
+  }
+  .screen-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+  }
+  .section-head {
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 24px 0 8px;
+  }
+
+  .btn {
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 500;
+    width: 100%;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--accent);
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-row .btn { flex: 1; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .field label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .field input, .field select, .field textarea {
+    font: inherit;
+    padding: 11px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card h4 {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .card .meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tag-bg);
+    color: var(--tag-ink);
+    margin-right: 4px;
+  }
+
+  .fab {
+    position: absolute;
+    right: 16px;
+    bottom: 76px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+  }
+
+  /* ---------- Bottom tab bar ---------- */
+  .tabbar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    padding: 8px 4px 10px;
+  }
+  .tabbar button {
+    font: inherit;
+    font-size: 11px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .tabbar button.active { color: var(--accent); font-weight: 600; }
+  .tabbar .tab-icon {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: currentColor;
+    opacity: .9;
+    display: inline-block;
+    position: relative;
+  }
+  .tabbar .tab-icon.today::before,
+  .tabbar .tab-icon.library::before,
+  .tabbar .tab-icon.stats::before,
+  .tabbar .tab-icon.me::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 3px;
+    background: var(--surface);
+  }
+  .tabbar .tab-icon.library::before {
+    inset: 4px 6px;
+    border-radius: 1px;
+    background: var(--surface);
+    box-shadow: 0 4px 0 var(--surface), 0 -4px 0 var(--surface);
+  }
+  .tabbar .tab-icon.stats::before {
+    background: var(--surface);
+    clip-path: polygon(0 100%, 25% 60%, 50% 80%, 75% 30%, 100% 50%, 100% 100%);
+  }
+  .tabbar .tab-icon.me::before {
+    inset: 3px;
+    border-radius: 50%;
+  }
+
+  /* ---------- Welcome / auth ---------- */
+  .hero-block {
+    padding: 40px 24px 20px;
+    text-align: center;
+  }
+  .hero-mark {
+    width: 72px; height: 72px;
+    border-radius: 20px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    margin: 24px auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 30px;
+  }
+  .hero-block h1 {
+    font-size: 28px;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+  .hero-block p {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* ---------- Today screen ---------- */
+  .today-greeting {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .today-date {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 2px 0 18px;
+  }
+  .habit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 8px;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .habit-row.done {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .habit-row .left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+  .habit-row .title { font-weight: 600; }
+  .habit-row .sub { font-size: 12px; color: var(--muted); }
+  .habit-row.done .title { text-decoration: line-through; opacity: .7; }
+  .check {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--rule);
+    background: var(--surface);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    font-weight: 700;
+  }
+  .habit-row.done .check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .streak-pill {
+    font-size: 11px;
+    color: var(--warn);
+    background: var(--warn-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* ---------- Library ---------- */
+  .template {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .template:hover { border-color: var(--accent); }
+  .template .icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+  .template .body { flex: 1; min-width: 0; }
+  .template h4 { margin: 0 0 2px; font-size: 15px; }
+  .template p { margin: 0; color: var(--muted); font-size: 12px; }
+  .search {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    margin-bottom: 14px;
+  }
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-soft);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  /* ---------- Dashboard / streaks ---------- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+  .stat .value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .stat .label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .heatmap {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .heatmap .cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+  }
+  .heatmap .cell.l1 { background: #d6e8df; border-color: #c0dcd0; }
+  .heatmap .cell.l2 { background: #9fcbb6; border-color: #87bba3; }
+  .heatmap .cell.l3 { background: #6cb097; border-color: #54a085; }
+  .heatmap .cell.l4 { background: var(--accent); border-color: var(--accent); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .heatmap .cell.l1 { background: #1f2a27; border-color: #253431; }
+    :root:not([data-theme="light"]) .heatmap .cell.l2 { background: #2e4a40; border-color: #345449; }
+    :root:not([data-theme="light"]) .heatmap .cell.l3 { background: #4a7f6a; border-color: #538f78; }
+  }
+  :root[data-theme="dark"] .heatmap .cell.l1 { background: #1f2a27; border-color: #253431; }
+  :root[data-theme="dark"] .heatmap .cell.l2 { background: #2e4a40; border-color: #345449; }
+  :root[data-theme="dark"] .heatmap .cell.l3 { background: #4a7f6a; border-color: #538f78; }
+
+  /* ---------- PWA walkthrough ---------- */
+  .walkthrough-step {
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .walkthrough-step h4 { margin: 0 0 4px; font-size: 14px; }
+  .walkthrough-step p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  /* ---------- Notifications ---------- */
+  .notif {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+  .notif .icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+  .notif .body { flex: 1; min-width: 0; }
+  .notif .notif-title { font-weight: 600; font-size: 13px; }
+  .notif .notif-body { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .notif .notif-time { font-size: 11px; color: var(--muted); }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 8px;
+  }
+  .toggle-row .label { font-weight: 500; }
+  .toggle-row .sub { font-size: 12px; color: var(--muted); }
+  .toggle {
+    width: 42px; height: 24px;
+    border-radius: 999px;
+    background: var(--rule);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .15s;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 20px; height: 20px;
+    background: var(--surface);
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2);
+    transition: left .15s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 20px; }
+
+  /* ---------- Behind-this-screen panel ---------- */
+  .behind {
+    position: sticky;
+    top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .behind h3 {
+    margin: 0 0 2px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .behind h2 {
+    margin: 0 0 14px;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .behind h4 {
+    margin: 18px 0 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .behind p, .behind li {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+  }
+  .behind ul { padding-left: 18px; margin: 4px 0 10px; }
+  .behind code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .behind .pill {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .pill.faked { background: var(--warn-soft); color: var(--warn); }
+  .pill.real { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- Overlay / modal ---------- */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    display: none;
+    align-items: flex-end;
+    z-index: 10;
+    border-radius: 26px;
+  }
+  .overlay.active { display: flex; }
+  .sheet {
+    background: var(--surface);
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding: 20px;
+    max-height: 80%;
+    overflow-y: auto;
+  }
+  .sheet h3 { margin: 0 0 4px; }
+  .sheet p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+
+  .appheader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px 4px;
+  }
+  .appheader .back {
+    font: inherit;
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 4px;
+    font-size: 14px;
+  }
+  .appheader .title { font-weight: 600; font-size: 14px; }
+  .appheader .right { width: 40px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="top">
+    <div class="brand">
+      <span class="brand-mark">T</span>
+      <span>Tally — clickable demo</span>
+    </div>
+    <div class="scene-nav" id="sceneNav">
+      <!-- buttons injected by JS -->
+    </div>
+    <button class="theme-toggle" id="themeToggle">Toggle theme</button>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="status-bar">
+          <span class="time">8:12</span>
+          <span>LTE · 94%</span>
+        </div>
+
+        <!-- =============== 1. WELCOME =============== -->
+        <section class="screen" data-screen="welcome">
+          <div class="hero-block">
+            <div class="hero-mark">T</div>
+            <h1>Tally</h1>
+            <p>Small habits, counted every day.</p>
+          </div>
+          <div class="screen-inner">
+            <button class="btn btn-primary" data-go="signup">Create an account</button>
+            <div style="height:10px"></div>
+            <button class="btn" data-go="signin">I already have an account</button>
+            <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">
+              Your data stays with you — sync across devices with your account.
+            </p>
+          </div>
+        </section>
+
+        <!-- =============== 2. SIGN UP =============== -->
+        <section class="screen" data-screen="signup">
+          <div class="appheader">
+            <button class="back" data-go="welcome">‹ Back</button>
+            <span class="title">Create account</span>
+            <span class="right"></span>
+          </div>
+          <div class="screen-inner">
+            <h2 class="screen-title">Create your account</h2>
+            <p class="screen-sub">We use your email to sync habits across devices.</p>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" value="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" value="••••••••" />
+            </div>
+            <button class="btn btn-primary" data-go="library">Create account</button>
+            <div style="height:10px"></div>
+            <button class="btn" data-go="signin">Sign in instead</button>
+          </div>
+        </section>
+
+        <!-- =============== 3. SIGN IN =============== -->
+        <section class="screen" data-screen="signin">
+          <div class="appheader">
+            <button class="back" data-go="welcome">‹ Back</button>
+            <span class="title">Sign in</span>
+            <span class="right"></span>
+          </div>
+          <div class="screen-inner">
+            <h2 class="screen-title">Welcome back</h2>
+            <p class="screen-sub">Pick up where you left off.</p>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" value="you@example.com" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" value="••••••••" />
+            </div>
+            <button class="btn btn-primary" data-go="today">Sign in</button>
+            <div style="height:10px"></div>
+            <button class="btn btn-ghost" data-go="signup">New here? Create an account</button>
+          </div>
+        </section>
+
+        <!-- =============== 4. LIBRARY (templates) =============== -->
+        <section class="screen" data-screen="library">
+          <div class="appheader">
+            <button class="back" data-go="today">‹</button>
+            <span class="title">Habit library</span>
+            <span class="right"></span>
+          </div>
+          <div class="screen-inner">
+            <h2 class="screen-title">Pick a starting point</h2>
+            <p class="screen-sub">Start from a template, or build your own.</p>
+            <input class="search" placeholder="Search habits…" />
+            <div class="chip-row">
+              <button class="chip active">All</button>
+              <button class="chip">Health</button>
+              <button class="chip">Focus</button>
+              <button class="chip">Mind</button>
+              <button class="chip">Learning</button>
+            </div>
+
+            <div class="template" data-go="form">
+              <div class="icon">💧</div>
+              <div class="body">
+                <h4>Drink water</h4>
+                <p>8 cups a day. Count after each one.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">🏋️</div>
+              <div class="body">
+                <h4>Workout</h4>
+                <p>Did you work out today? One tap says yes.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">☀️</div>
+              <div class="body">
+                <h4>Get outside</h4>
+                <p>10 minutes of daylight. Walk, sit, breathe.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">🧎</div>
+              <div class="body">
+                <h4>Stretch</h4>
+                <p>5 minutes anywhere. Floor, desk, bed.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">🌙</div>
+              <div class="body">
+                <h4>Sleep by 11pm</h4>
+                <p>Lights out by your target time. Tap when you do.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">💊</div>
+              <div class="body">
+                <h4>Take medication</h4>
+                <p>Daily meds, as prescribed. One tap confirms the dose.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">📖</div>
+              <div class="body">
+                <h4>Read 10 pages</h4>
+                <p>Keep a book going. Pages, not minutes.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">🎓</div>
+              <div class="body">
+                <h4>Study</h4>
+                <p>30 minutes of focused study. Phone face-down.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">💡</div>
+              <div class="body">
+                <h4>Learn something new</h4>
+                <p>One thing a day. A word, a fact, a how-to.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">🎸</div>
+              <div class="body">
+                <h4>Practice</h4>
+                <p>An instrument, a language, a sport — the thing you want to get good at.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">🧘</div>
+              <div class="body">
+                <h4>Meditate 5 minutes</h4>
+                <p>Short, daily, before 9am.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">🙏</div>
+              <div class="body">
+                <h4>Gratitude</h4>
+                <p>Three things you're thankful for. Can be tiny.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">✍️</div>
+              <div class="body">
+                <h4>Journal one line</h4>
+                <p>A single sentence counts.</p>
+              </div>
+            </div>
+            <div class="template" data-go="form">
+              <div class="icon">➕</div>
+              <div class="body">
+                <h4>Build a custom habit</h4>
+                <p>Start from scratch with your own name, goal, and schedule.</p>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar">
+            <button data-go="today"><span class="tab-icon today"></span>Today</button>
+            <button class="active"><span class="tab-icon library"></span>Library</button>
+            <button data-go="dashboard"><span class="tab-icon stats"></span>Stats</button>
+            <button data-go="settings"><span class="tab-icon me"></span>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 5. HABIT FORM =============== -->
+        <section class="screen" data-screen="form">
+          <div class="appheader">
+            <button class="back" data-go="library">‹ Library</button>
+            <span class="title">New habit</span>
+            <span class="right"></span>
+          </div>
+          <div class="screen-inner">
+            <h2 class="screen-title">Outline your habit</h2>
+            <p class="screen-sub">You can change any of this later.</p>
+
+            <div class="field">
+              <label>Name</label>
+              <input type="text" value="Drink water" />
+            </div>
+            <div class="field">
+              <label>Why does this matter to you?</label>
+              <textarea rows="2">Feel less sluggish by lunch.</textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Target</label>
+                <input type="number" value="8" />
+              </div>
+              <div class="field">
+                <label>Unit</label>
+                <select>
+                  <option>cups</option>
+                  <option>minutes</option>
+                  <option>pages</option>
+                  <option>count</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>How often?</label>
+              <select>
+                <option>Every day</option>
+                <option>Weekdays only</option>
+                <option>Specific days…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Remind me at</label>
+              <input type="time" value="10:00" />
+            </div>
+            <button class="btn btn-primary" data-go="today">Save habit</button>
+            <div style="height:8px"></div>
+            <button class="btn btn-ghost" data-go="library">Cancel</button>
+          </div>
+        </section>
+
+        <!-- =============== 6. TODAY =============== -->
+        <section class="screen" data-screen="today">
+          <div class="screen-inner">
+            <p class="today-greeting">Tuesday · October 7</p>
+            <h2 class="today-date">Good morning, Kyle</h2>
+
+            <div class="habit-row done" data-toggle>
+              <div class="left">
+                <span class="check">✓</span>
+                <div>
+                  <div class="title">Drink water</div>
+                  <div class="sub">6 of 8 cups</div>
+                </div>
+              </div>
+              <span class="streak-pill">🔥 12</span>
+            </div>
+            <div class="habit-row" data-toggle>
+              <div class="left">
+                <span class="check">✓</span>
+                <div>
+                  <div class="title">Move 20 minutes</div>
+                  <div class="sub">Walk, run, lift</div>
+                </div>
+              </div>
+              <span class="streak-pill">🔥 4</span>
+            </div>
+            <div class="habit-row" data-toggle>
+              <div class="left">
+                <span class="check">✓</span>
+                <div>
+                  <div class="title">Read 10 pages</div>
+                  <div class="sub">Before bed</div>
+                </div>
+              </div>
+              <span class="streak-pill">🔥 21</span>
+            </div>
+            <div class="habit-row" data-toggle>
+              <div class="left">
+                <span class="check">✓</span>
+                <div>
+                  <div class="title">Meditate 5 minutes</div>
+                  <div class="sub">Any time before 9am</div>
+                </div>
+              </div>
+              <span class="streak-pill">🔥 2</span>
+            </div>
+
+            <p class="section-head">Reminders today</p>
+            <div class="notif">
+              <div class="icon">T</div>
+              <div class="body">
+                <div class="notif-title">Time to drink water</div>
+                <div class="notif-body">Tap to log a cup. 2 more to hit today's target.</div>
+              </div>
+              <div class="notif-time">10:00</div>
+            </div>
+          </div>
+          <button class="fab" data-go="library" title="Add habit">+</button>
+          <nav class="tabbar">
+            <button class="active"><span class="tab-icon today"></span>Today</button>
+            <button data-go="library"><span class="tab-icon library"></span>Library</button>
+            <button data-go="dashboard"><span class="tab-icon stats"></span>Stats</button>
+            <button data-go="settings"><span class="tab-icon me"></span>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 7. DASHBOARD / STREAKS =============== -->
+        <section class="screen" data-screen="dashboard">
+          <div class="screen-inner">
+            <h2 class="screen-title">Your month</h2>
+            <p class="screen-sub">Honest counts, no gamification.</p>
+
+            <div class="stat-grid">
+              <div class="stat">
+                <div class="value">🔥 21</div>
+                <div class="label">Longest streak</div>
+              </div>
+              <div class="stat">
+                <div class="value">84%</div>
+                <div class="label">Last 14 days</div>
+              </div>
+              <div class="stat">
+                <div class="value">4</div>
+                <div class="label">Active habits</div>
+              </div>
+              <div class="stat">
+                <div class="value">126</div>
+                <div class="label">Entries logged</div>
+              </div>
+            </div>
+
+            <p class="section-head">Read 10 pages — last 14 days</p>
+            <div class="heatmap">
+              <div class="cell l4"></div><div class="cell l3"></div><div class="cell l4"></div>
+              <div class="cell l2"></div><div class="cell l4"></div><div class="cell l4"></div>
+              <div class="cell l1"></div><div class="cell l3"></div><div class="cell l4"></div>
+              <div class="cell l4"></div><div class="cell l2"></div><div class="cell l4"></div>
+              <div class="cell l4"></div><div class="cell l3"></div>
+            </div>
+
+            <p class="section-head">Drink water — last 14 days</p>
+            <div class="heatmap">
+              <div class="cell l3"></div><div class="cell l4"></div><div class="cell l2"></div>
+              <div class="cell l4"></div><div class="cell l3"></div><div class="cell"></div>
+              <div class="cell l3"></div><div class="cell l4"></div><div class="cell l4"></div>
+              <div class="cell l2"></div><div class="cell l3"></div><div class="cell l4"></div>
+              <div class="cell l4"></div><div class="cell l3"></div>
+            </div>
+
+            <p class="section-head">Streak milestones</p>
+            <div class="notif">
+              <div class="icon">🔥</div>
+              <div class="body">
+                <div class="notif-title">21 days of reading</div>
+                <div class="notif-body">New personal best. Nice work.</div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar">
+            <button data-go="today"><span class="tab-icon today"></span>Today</button>
+            <button data-go="library"><span class="tab-icon library"></span>Library</button>
+            <button class="active"><span class="tab-icon stats"></span>Stats</button>
+            <button data-go="settings"><span class="tab-icon me"></span>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 8. SETTINGS (hub) =============== -->
+        <section class="screen" data-screen="settings">
+          <div class="screen-inner">
+            <h2 class="screen-title">Settings</h2>
+            <p class="screen-sub">Signed in as you@example.com</p>
+
+            <p class="section-head">Notifications</p>
+            <div class="toggle-row">
+              <div>
+                <div class="label">Daily reminders</div>
+                <div class="sub">Push at each habit's scheduled time.</div>
+              </div>
+              <div class="toggle on"></div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="label">Streak milestones</div>
+                <div class="sub">Push when you hit 7, 21, 50, 100 days.</div>
+              </div>
+              <div class="toggle on"></div>
+            </div>
+            <button class="btn" data-go="notifications">Open notifications</button>
+
+            <p class="section-head">On your phone</p>
+            <button class="btn" data-go="pwa">Add Tally to home screen</button>
+
+            <p class="section-head">Calendars</p>
+            <button class="btn" data-go="calendar">Connect Outlook, Google, Apple</button>
+
+            <p class="section-head">Account</p>
+            <button class="btn" data-go="welcome">Sign out</button>
+          </div>
+          <nav class="tabbar">
+            <button data-go="today"><span class="tab-icon today"></span>Today</button>
+            <button data-go="library"><span class="tab-icon library"></span>Library</button>
+            <button data-go="dashboard"><span class="tab-icon stats"></span>Stats</button>
+            <button class="active"><span class="tab-icon me"></span>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 9. PWA WALKTHROUGH =============== -->
+        <section class="screen" data-screen="pwa">
+          <div class="appheader">
+            <button class="back" data-go="settings">‹ Settings</button>
+            <span class="title">Add to home screen</span>
+            <span class="right"></span>
+          </div>
+          <div class="screen-inner">
+            <h2 class="screen-title">One tap, right from your home screen</h2>
+            <p class="screen-sub">Tally works offline and launches like a native app once installed.</p>
+
+            <div class="walkthrough-step">
+              <div class="step-num">1</div>
+              <div>
+                <h4>Open Tally in Safari (iOS) or Chrome (Android)</h4>
+                <p>If you're already here, you're set.</p>
+              </div>
+            </div>
+            <div class="walkthrough-step">
+              <div class="step-num">2</div>
+              <div>
+                <h4>Tap the Share button</h4>
+                <p>iOS: the square-with-arrow in the bottom bar. Android: the three-dot menu, top right.</p>
+              </div>
+            </div>
+            <div class="walkthrough-step">
+              <div class="step-num">3</div>
+              <div>
+                <h4>Choose "Add to Home Screen"</h4>
+                <p>Rename it if you want. "Tally" is fine too.</p>
+              </div>
+            </div>
+            <div class="walkthrough-step">
+              <div class="step-num">4</div>
+              <div>
+                <h4>Open the icon like any other app</h4>
+                <p>No address bar, no browser tabs. Just today's habits.</p>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" data-go="today">Done — back to today</button>
+          </div>
+        </section>
+
+        <!-- =============== 10. NOTIFICATIONS INBOX =============== -->
+        <section class="screen" data-screen="notifications">
+          <div class="appheader">
+            <button class="back" data-go="settings">‹ Settings</button>
+            <span class="title">Notifications</span>
+            <span class="right"></span>
+          </div>
+          <div class="screen-inner">
+            <h2 class="screen-title">Recent</h2>
+            <p class="screen-sub">Reminders and streak nudges from the last 7 days.</p>
+
+            <div class="notif">
+              <div class="icon">🔥</div>
+              <div class="body">
+                <div class="notif-title">21-day reading streak</div>
+                <div class="notif-body">New personal best.</div>
+              </div>
+              <div class="notif-time">Today</div>
+            </div>
+            <div class="notif">
+              <div class="icon">T</div>
+              <div class="body">
+                <div class="notif-title">Time to drink water</div>
+                <div class="notif-body">Tap to log a cup.</div>
+              </div>
+              <div class="notif-time">10:00</div>
+            </div>
+            <div class="notif">
+              <div class="icon">T</div>
+              <div class="body">
+                <div class="notif-title">Don't break the chain</div>
+                <div class="notif-body">You still have 1 habit left today.</div>
+              </div>
+              <div class="notif-time">Yest.</div>
+            </div>
+            <div class="notif">
+              <div class="icon">🔥</div>
+              <div class="body">
+                <div class="notif-title">7 days of movement</div>
+                <div class="notif-body">A week in. First milestone.</div>
+              </div>
+              <div class="notif-time">Mon</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== 11. CALENDAR CONNECT =============== -->
+        <section class="screen" data-screen="calendar">
+          <div class="appheader">
+            <button class="back" data-go="settings">‹ Settings</button>
+            <span class="title">Calendars</span>
+            <span class="right"></span>
+          </div>
+          <div class="screen-inner">
+            <h2 class="screen-title">Connect your calendar</h2>
+            <p class="screen-sub">Reminders land in the same place you already look.</p>
+
+            <div class="card card-row">
+              <div>
+                <h4>Outlook</h4>
+                <div class="meta">you@example.com · <span class="tag">Connected</span></div>
+              </div>
+              <button class="btn" style="width:auto;padding:8px 12px">Disconnect</button>
+            </div>
+            <div class="card card-row">
+              <div>
+                <h4>Google Calendar</h4>
+                <div class="meta">Not connected</div>
+              </div>
+              <button class="btn btn-primary" style="width:auto;padding:8px 12px">Connect</button>
+            </div>
+            <div class="card card-row">
+              <div>
+                <h4>Apple Calendar</h4>
+                <div class="meta">Not connected</div>
+              </div>
+              <button class="btn btn-primary" style="width:auto;padding:8px 12px">Connect</button>
+            </div>
+
+            <p class="section-head">What gets written</p>
+            <ul style="padding-left:18px;color:var(--ink-soft);font-size:13px">
+              <li>A recurring event per habit at its reminder time</li>
+              <li>Marked as <code>free</code> so it never blocks your calendar</li>
+              <li>Removed when you archive the habit</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- =============== EMPTY STATE OVERLAY EXAMPLE =============== -->
+        <!-- (none; empty states shown via screen-level copy) -->
+
+      </div><!-- /phone-screen -->
+    </div><!-- /phone -->
+  </div><!-- /stage -->
+
+  <aside class="behind" id="behind">
+    <!-- populated by JS -->
+  </aside>
+
+</div>
+
+<script>
+  // ---------- "Behind this screen" data ----------
+  const BEHIND = {
+    welcome: {
+      title: "Welcome / landing",
+      summary: "First-run marketing — the one chance to say what Tally is before you lose someone.",
+      faked: [
+        "The two buttons just jump to canned sign-in / sign-up screens.",
+        "No session check — in the real app this screen is skipped if you're already logged in."
+      ],
+      real: [
+        "Django's session middleware checks the session cookie; <code>request.user.is_authenticated</code> on the welcome view redirects straight to <code>/today/</code>.",
+        "Copy/visuals should match the install screenshots we'll put on the project page.",
+        "Empty state: this IS the empty state — no backend touches needed."
+      ]
+    },
+    signin: {
+      title: "Sign in",
+      summary: "Email + password sign-in. One of two auth entry points.",
+      faked: [
+        "The form doesn't call anything — it just advances to <code>today</code>.",
+        "No error state shown. In reality: wrong password, locked account, unverified email all need distinct copy."
+      ],
+      real: [
+        "Django's <code>authenticate()</code> compares the submitted password against the Argon2 hash in <code>auth_user.password</code>; <code>login()</code> writes a signed session cookie so it survives reloads.",
+        "Error states: invalid credentials, rate-limit, email-not-confirmed.",
+        "Empty state: both fields blank — primary button disabled until email looks valid."
+      ]
+    },
+    signup: {
+      title: "Sign up",
+      summary: "Create account with email + password. First time only.",
+      faked: [
+        "Password strength isn't checked.",
+        "No email verification step is shown."
+      ],
+      real: [
+        "<code>SignUpView</code>: Django ModelForm → <code>user.set_password(...)</code> (Argon2) → <code>user.save()</code> → signal creates a <code>Profile</code> → signed verification URL emailed.",
+        "Authz: every view uses <code>Tracker.objects.for_user(request.user)</code>; a cross-user integration test asserts user A cannot read user B's rows.",
+        "Error states: email already in use, weak password, rate-limited (6/min per IP)."
+      ]
+    },
+    library: {
+      title: "Habit library",
+      summary: "Preset templates the user can start from (requirement #2). Also the entry point for a custom habit.",
+      faked: [
+        "The 14 template cards are hard-coded in HTML (13 presets + the \"Build a custom habit\" entry).",
+        "Search box and category chips don't filter yet."
+      ],
+      real: [
+        "Templates live in a <code>habit_templates</code> table — public read, no write. Seeded via a migration so every install starts the same.",
+        "Tapping a template pre-fills the form; the user still saves to make it their own.",
+        "Empty state: no templates match search → inline link to <em>Build a custom habit</em>.",
+        "Error state: fetch failure → cached templates from last session, with a quiet retry banner."
+      ]
+    },
+    form: {
+      title: "Habit form (\"outline\")",
+      summary: "Requirement #3 — prompt the user for what they want to track.",
+      faked: [
+        "No validation. You can save with blank fields.",
+        "Reminder time doesn't actually schedule anything yet.",
+        "Days-of-week pattern is simplified."
+      ],
+      real: [
+        "<code>HabitFormView</code> (@login_required): a Django <code>TrackerForm</code> ModelForm saves with <code>tracker.user = request.user</code>, then HTMX redirects to <code>/today/</code>.",
+        "Reminder time is stored in the user's timezone and translated to UTC server-side before scheduling push.",
+        "Validation: name required, target > 0, cadence not empty.",
+        "Error state: write fails → stay on form, inline toast, keep input."
+      ]
+    },
+    today: {
+      title: "Today",
+      summary: "The screen the user opens every morning. One tap per habit — requirement #4 (save daily entries, synced).",
+      faked: [
+        "Toggles are visual-only (click a row to see it animate — no server call).",
+        "Date and streaks are hard-coded.",
+        "Reminder cards are decorative."
+      ],
+      real: [
+        "List driven by <code>trackers</code> for the current user, joined to today's <code>entries</code>.",
+        "Tap-to-log: <code>UPSERT</code> into <code>entries</code> (tracker_id, date, value). Optimistic UI, rolls back on failure.",
+        "Streak = count of consecutive days with <code>value >= target</code>, computed via SQL window function (see <code>docs/03-architecture.md</code>). Cached, invalidated on any entry write.",
+        "Empty state: no habits yet → big friendly CTA to the library.",
+        "Error state: offline → log is queued in IndexedDB and retried when the service worker syncs."
+      ]
+    },
+    dashboard: {
+      title: "Stats / dashboard",
+      summary: "Streaks, completion rate, heatmaps — honest counts, no points or badges.",
+      faked: [
+        "Everything is hard-coded.",
+        "Heatmap doesn't actually read entries."
+      ],
+      real: [
+        "A single SQL view (<code>vw_tracker_stats</code>) returns 14/30/90-day rollups per tracker so the client doesn't recompute.",
+        "Heatmap renders directly from <code>entries</code>, scaled to the tracker's target.",
+        "Streak milestones (7/21/50/100) trigger a push via requirement #6.",
+        "Empty state: new user with no entries → coaching copy explaining what the dashboard will fill in with."
+      ]
+    },
+    settings: {
+      title: "Settings hub",
+      summary: "Account, notifications, PWA install, and calendar connect in one place.",
+      faked: [
+        "Toggles don't persist.",
+        "Sign out just returns to welcome without destroying a session."
+      ],
+      real: [
+        "Toggles write to <code>profiles.preferences</code> (JSONB). The cron handler reads from the same column, so a change takes effect at the next 5-min tick.",
+        "Sign out: Django's <code>logout()</code> clears the session, server-redirects to <code>/welcome/</code>."
+      ]
+    },
+    pwa: {
+      title: "PWA walkthrough",
+      summary: "Requirement #7 — teach the user how to put Tally on their home screen.",
+      faked: [
+        "The steps are static copy. No install prompt is actually fired.",
+        "Doesn't branch iOS vs Android — real version does."
+      ],
+      real: [
+        "App ships a <code>manifest.webmanifest</code>, icons, and a service worker (precache + runtime cache).",
+        "On Android/Chrome: capture <code>beforeinstallprompt</code> and show an in-app \"Install\" button instead of the manual steps.",
+        "On iOS: no programmatic install — the walkthrough is the fallback.",
+        "<strong>Per-tracker URLs</strong>: a user can install <code>/t/read-10-pages</code> as its own home-screen shortcut so one tap logs one habit."
+      ]
+    },
+    notifications: {
+      title: "Notifications inbox",
+      summary: "Covers requirements #5 and #6: daily reminders and streak notifications.",
+      faked: [
+        "Static list.",
+        "No push ever actually fires in the demo."
+      ],
+      real: [
+        "Railway cron runs <code>python manage.py send_reminders</code> every 5 min. The command finds trackers whose <code>reminder_time</code> falls in the current bucket in the user's timezone and dispatches Web Push (via <code>pywebpush</code>) to each row in <code>PushSubscription</code>.",
+        "Streak milestones computed from <code>entries</code> on write; if a threshold is crossed, enqueue a push.",
+        "Permission ask is deferred to a natural moment (after the user logs their first habit), not on first load.",
+        "Empty state: notifications off → explain what we'd send and when, then a single <em>Turn on</em> button."
+      ]
+    },
+    calendar: {
+      title: "Calendar connect",
+      summary: "Requirement #8 — Outlook, Google, Apple calendars.",
+      faked: [
+        "Connection status is hard-coded.",
+        "No OAuth flow runs."
+      ],
+      real: [
+        "Outlook / Google: OAuth 2.0 via <code>requests-oauthlib</code>. Tokens Fernet-encrypted in <code>CalendarConnection</code>, filtered by <code>request.user</code> on every read.",
+        "Apple: no server API — we subscribe them to a per-user ICS feed URL that regenerates when habits change.",
+        "What we write: one recurring free-busy event per habit at its reminder time; removed when a habit is archived.",
+        "Error state: token expired → silent refresh; if refresh fails, surface a <em>Reconnect</em> card on the settings screen."
+      ]
+    }
+  };
+
+  // ---------- Screen navigation ----------
+  const screens = Array.from(document.querySelectorAll('.screen'));
+  const sceneNav = document.getElementById('sceneNav');
+  const behindEl = document.getElementById('behind');
+
+  const ORDER = ['welcome', 'signin', 'signup', 'library', 'form', 'today', 'dashboard', 'settings', 'pwa', 'notifications', 'calendar'];
+  const LABELS = {
+    welcome: 'Welcome',
+    signin: 'Sign in',
+    signup: 'Sign up',
+    library: 'Library',
+    form: 'Habit form',
+    today: 'Today',
+    dashboard: 'Stats',
+    settings: 'Settings',
+    pwa: 'PWA install',
+    notifications: 'Notifications',
+    calendar: 'Calendars'
+  };
+
+  function go(name) {
+    screens.forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+    document.querySelectorAll('#sceneNav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.target === name);
+    });
+    renderBehind(name);
+    // scroll screen to top
+    const active = document.querySelector('.screen.active');
+    if (active) active.scrollTop = 0;
+  }
+
+  function renderBehind(name) {
+    const data = BEHIND[name];
+    if (!data) { behindEl.innerHTML = ''; return; }
+    behindEl.innerHTML = `
+      <h3>Behind this screen</h3>
+      <h2>${data.title}</h2>
+      <p>${data.summary}</p>
+      <h4><span class="pill faked">Faked</span> in the demo</h4>
+      <ul>${data.faked.map(x => `<li>${x}</li>`).join('')}</ul>
+      <h4><span class="pill real">Real</span> version needs</h4>
+      <ul>${data.real.map(x => `<li>${x}</li>`).join('')}</ul>
+    `;
+  }
+
+  // Build the top scene nav
+  ORDER.forEach(name => {
+    const b = document.createElement('button');
+    b.textContent = LABELS[name];
+    b.dataset.target = name;
+    b.addEventListener('click', () => go(name));
+    sceneNav.appendChild(b);
+  });
+
+  // In-screen navigation ([data-go="screenName"])
+  document.body.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-go]');
+    if (el) {
+      e.preventDefault();
+      go(el.dataset.go);
+      return;
+    }
+    const toggleRow = e.target.closest('.habit-row[data-toggle]');
+    if (toggleRow) {
+      toggleRow.classList.toggle('done');
+      return;
+    }
+    const toggle = e.target.closest('.toggle');
+    if (toggle) toggle.classList.toggle('on');
+    const chip = e.target.closest('.chip');
+    if (chip) {
+      chip.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    }
+  });
+
+  // Theme toggle (overrides prefers-color-scheme)
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+  });
+
+  // Boot
+  go('welcome');
+</script>
+</body>
+</html>

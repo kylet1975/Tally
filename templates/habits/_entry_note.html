@@ -1,0 +1,30 @@
+{% comment %}
+Current note display + edit form for one entry. HTMX swap target after
+save, so the server owns the rendering. Hidden on today rows until the
+Alpine toggle reveals the whole note block — this partial is the inner
+content, not the surrounding wrapper.
+{% endcomment %}
+<div class="entry-note" id="entry-note-{{ entry.id }}">
+  <form
+    method="post"
+    action="{% url 'habits:save_note' entry.id %}"
+    hx-post="{% url 'habits:save_note' entry.id %}"
+    hx-target="#entry-note-{{ entry.id }}"
+    hx-swap="outerHTML"
+  >
+    {% csrf_token %}
+    <textarea
+      name="note"
+      class="entry-note__textarea"
+      maxlength="500"
+      rows="2"
+      placeholder="What happened? Learned anything?"
+    >{{ entry.note }}</textarea>
+    <div class="entry-note__actions">
+      {% if entry.note %}
+        <span class="entry-note__saved" aria-live="polite">Saved</span>
+      {% endif %}
+      <button type="submit" class="btn btn-ghost btn-sm">Save note</button>
+    </div>
+  </form>
+</div>

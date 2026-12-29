@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Archive {{ tracker.name }} · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:edit' tracker.id %}">‹ Edit</a>
+      <span class="title">Archive habit</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">Archive '{{ tracker.name }}'?</h2>
+      <p class="screen-sub">
+        It drops off Today, but every entry you've logged stays in your history.
+        You can start it again any time by making a new habit with the same name.
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit"
+                style="background: var(--danger); border-color: var(--danger);">
+          Archive habit
+        </button>
+      </form>
+      <a class="btn btn-ghost" href="{% url 'habits:edit' tracker.id %}">Cancel</a>
+    </div>
+  </div>
+{% endblock %}

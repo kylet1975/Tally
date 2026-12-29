@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Check your email · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="hero-block">
+      <div class="hero-mark">✉</div>
+      <h1>Check your email</h1>
+      <p>
+        {% if user.is_authenticated %}
+          We sent a verification link to <strong>{{ user.email }}</strong>.
+        {% else %}
+          We sent a verification link to your email.
+        {% endif %}
+        Click it to finish setting up your account.
+      </p>
+    </div>
+
+    <div class="screen-inner">
+      {% include "_partials/_messages.html" %}
+      <p class="footnote">
+        Can't find it? Check your spam or junk folder. The link is good for 3 days.
+      </p>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'accounts:sign_out' %}">
+          {% csrf_token %}
+          <button class="btn btn-ghost" type="submit">Sign out</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Settings · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <header class="app-header-lg">
+      <svg class="app-header-lg__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="4"  y1="4" x2="4"  y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="9"  y1="4" x2="9"  y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="14" y1="4" x2="14" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="19" y1="4" x2="19" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="2"  y1="20" x2="21" y2="4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <h1 class="app-header-lg__title">Settings</h1>
+    </header>
+
+    <div class="screen-inner">
+      {% include "_partials/_messages.html" %}
+
+      <div class="list-group__label">Your habits</div>
+      <nav class="list-group">
+        <a class="list-group__row" href="{% url 'habits:library' %}">
+          <span>Habit library</span><span class="chev">›</span>
+        </a>
+      </nav>
+
+      <div class="list-group__label">Reminders & sync</div>
+      <nav class="list-group">
+        <a class="list-group__row" href="{% url 'accounts:notifications_settings' %}">
+          <span>Notifications</span><span class="chev">›</span>
+        </a>
+        <a class="list-group__row" href="{% url 'calendars:settings' %}">
+          <span>Calendars</span><span class="chev">›</span>
+        </a>
+      </nav>
+
+      <div class="list-group__label">App</div>
+      <nav class="list-group">
+        <a class="list-group__row" href="{% url 'habits:pwa_install' %}">
+          <span>Add to home screen</span><span class="chev">›</span>
+        </a>
+      </nav>
+
+      <div class="list-group__label">Account</div>
+      <div class="list-group">
+        <div class="list-group__row">
+          <span>Signed in as</span>
+          <span class="chev" style="color: var(--ink-soft);">{{ user.email }}</span>
+        </div>
+        <form method="post" action="{% url 'accounts:sign_out' %}" style="margin: 0;">
+          {% csrf_token %}
+          <button type="submit" class="list-group__row" style="width:100%; border:0; background:transparent; cursor:pointer; color: var(--danger); font: inherit; text-align: left;">
+            <span>Sign out</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='settings' %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="hero-block">
+      <div class="hero-mark">T</div>
+      <h1>Tally</h1>
+      <p>Small habits, counted every day.</p>
+    </div>
+
+    <div class="screen-inner">
+      {% include "_partials/_messages.html" %}
+      <a class="btn btn-primary" href="{% url 'accounts:sign_up' %}">Create an account</a>
+      <a class="btn" href="{% url 'accounts:sign_in' %}">I already have an account</a>
+      <p class="footnote">
+        Your data stays with you — sync across devices with your account.
+      </p>
+    </div>
+  </div>
+{% endblock %}

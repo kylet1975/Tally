@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Health · Tally{% endblock %}
+
+{% block body %}
+  <main style="max-width: 480px; margin: 10vh auto; padding: 2rem; font-family: var(--font-sans);">
+    <h1 style="margin:0 0 0.5rem; font-size: 2rem;">
+      {% if db_ok %}ok{% else %}degraded{% endif %}
+    </h1>
+    <p style="color: var(--muted); margin: 0 0 1.5rem;">
+      Django is serving requests. Database round-trip:
+      {% if db_ok %}
+        <strong>succeeded</strong> ({{ db_vendor }}).
+      {% else %}
+        <strong>failed</strong>.
+      {% endif %}
+    </p>
+
+    {% if db_error %}
+      <pre style="background: var(--code-bg); padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem;">{{ db_error }}</pre>
+    {% endif %}
+
+    <hr style="border: none; border-top: 1px solid var(--rule); margin: 2rem 0;" />
+    <p style="font-size: 0.8rem; color: var(--muted);">
+      Health check. If this page loads, the app and its database are up.
+    </p>
+  </main>
+{% endblock %}

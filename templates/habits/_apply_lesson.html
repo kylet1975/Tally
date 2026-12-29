@@ -1,0 +1,154 @@
+{% comment %}
+  Phase Q — per-lesson apply block, rendered on the focus page when
+  the user arrives via a lesson CTA (focus_detail?lesson=<slug>).
+  `apply_lesson` carries the slug, lesson dict, and lesson-specific
+  stats built by _apply_lesson_context in habits/views.py.
+{% endcomment %}
+{% if apply_lesson %}
+<section class="apply-block" data-lesson="{{ apply_lesson.slug }}" aria-labelledby="apply-block-h">
+  <div class="apply-block__eyebrow">
+    From lesson {{ apply_lesson.lesson.number }} ·
+    <a href="{% url 'learn:lesson' apply_lesson.slug %}">{{ apply_lesson.lesson.title }}</a>
+  </div>
+
+  {% if apply_lesson.slug == 'small-habits' %}
+    <h2 id="apply-block-h" class="apply-block__head">Who are you becoming?</h2>
+    <p class="apply-block__sub">
+      Finish the sentence. This replaces the "why" on this habit so it's
+      the first thing you see each day.
+    </p>
+    <form method="post" action="{% url 'habits:apply_lesson' tracker.slug apply_lesson.slug %}" class="apply-block__form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="why_replace" />
+      <label class="apply-block__label" for="apply-why">I am the kind of person who…</label>
+      <input id="apply-why" name="why" type="text" maxlength="240"
+             value="{{ tracker.why }}"
+             placeholder="shows up every morning, no matter what"
+             class="apply-block__input" required />
+      <button type="submit" class="btn btn-primary">Save identity</button>
+    </form>
+
+  {% elif apply_lesson.slug == 'make-it-obvious' %}
+    <h2 id="apply-block-h" class="apply-block__head">When and where?</h2>
+    <p class="apply-block__sub">
+      Pin this habit to a specific time and place. We'll append it to
+      your "why" so it's in front of you on the habit row.
+    </p>
+    <form method="post" action="{% url 'habits:apply_lesson' tracker.slug apply_lesson.slug %}" class="apply-block__form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="why_append" />
+      <label class="apply-block__label" for="apply-wherewhen">After my morning coffee, at my desk</label>
+      <input id="apply-wherewhen" name="where_when" type="text" maxlength="120"
+             placeholder="after coffee, at my desk"
+             class="apply-block__input" required />
+      <button type="submit" class="btn btn-primary">Add cue</button>
+    </form>
+
+  {% elif apply_lesson.slug == 'make-it-easy' %}
+    <h2 id="apply-block-h" class="apply-block__head">Shrink the target</h2>
+    {% if apply_lesson.fourteen_day_required %}
+      <p class="apply-block__sub">
+        Over the last 14 days you've hit this habit
+        <strong>{{ apply_lesson.fourteen_day_hits }} of {{ apply_lesson.fourteen_day_required }}</strong>
+        required days ({{ apply_lesson.fourteen_day_percent }}%).
+      </p>
+    {% else %}
+      <p class="apply-block__sub">
+        No required days in the last 14 — too new to score yet. You can
+        still shrink the target to make the first hit easier.
+      </p>
+    {% endif %}
+    {% if apply_lesson.suggest_halve %}
+      <p class="apply-block__sub">
+        A sub-50% rate is a sign the target is too big. Try halving it to
+        <strong>{{ apply_lesson.suggested_target }} {{ tracker.unit }}</strong>.
+      </p>
+      <form method="post" action="{% url 'habits:apply_lesson' tracker.slug apply_lesson.slug %}" class="apply-block__form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="halve_target" />
+        <button type="submit" class="btn btn-primary">
+          Halve target to {{ apply_lesson.suggested_target }}
+        </button>
+      </form>
+    {% else %}
+      <p class="apply-block__sub apply-block__note">
+        Your rate's holding — no change needed. If you want to go smaller
+        anyway, edit the target in the card below.
+      </p>
+    {% endif %}
+
+  {% elif apply_lesson.slug == 'make-it-attractive' %}
+    <h2 id="apply-block-h" class="apply-block__head">Pair it with something you want</h2>
+    {% if apply_lesson.has_reward %}
+      <p class="apply-block__sub">
+        You already have a reward linked below. If it isn't working, swap
+        it out for something you actually look forward to.
+      </p>
+    {% else %}
+      <p class="apply-block__sub">
+        Scroll to <strong>Reward if completed</strong> below and pick a
+        habit (or type anything) you actually want to do, so finishing
+        this one unlocks it.
+      </p>
+    {% endif %}
+    <a href="#reward-anchor" class="btn btn-primary apply-block__anchor">
+      {% if apply_lesson.has_reward %}Edit reward{% else %}Set a reward{% endif %}
+    </a>
+
+  {% elif apply_lesson.slug == 'make-it-satisfying' %}
+    <h2 id="apply-block-h" class="apply-block__head">Name a past win</h2>
+    <p class="apply-block__sub">
+      Current streak: <strong>{{ apply_lesson.current_streak }}</strong> ·
+      longest ever: <strong>{{ apply_lesson.longest_streak }}</strong>.
+      Log today and jot one thing you're glad you did.
+    </p>
+    <form method="post" action="{% url 'habits:apply_lesson' tracker.slug apply_lesson.slug %}" class="apply-block__form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_today_win" />
+      <label class="apply-block__label" for="apply-win">One good thing from this habit</label>
+      <input id="apply-win" name="win" type="text" maxlength="500"
+             placeholder="felt clearer at my 10am meeting"
+             class="apply-block__input" required />
+      <button type="submit" class="btn btn-primary">
+        {% if apply_lesson.today_logged %}Save win{% else %}Log + save win{% endif %}
+      </button>
+    </form>
+
+  {% elif apply_lesson.slug == 'habit-stacking' %}
+    <h2 id="apply-block-h" class="apply-block__head">After I do this, then…</h2>
+    <p class="apply-block__sub">
+      Stack this habit onto a reward so the sequence sticks. Scroll to
+      <strong>Reward if completed</strong> below and pick the next habit.
+    </p>
+    <a href="#reward-anchor" class="btn btn-primary apply-block__anchor">
+      {% if apply_lesson.has_reward %}Edit the stack{% else %}Set the stack{% endif %}
+    </a>
+
+  {% elif apply_lesson.slug == 'never-miss-twice' %}
+    <h2 id="apply-block-h" class="apply-block__head">Don't miss twice</h2>
+    {% if apply_lesson.today_logged %}
+      <p class="apply-block__sub">
+        You're logged for today — chain unbroken. Come back tomorrow.
+      </p>
+    {% elif apply_lesson.gap_days >= 1 %}
+      <p class="apply-block__sub">
+        You've missed <strong>{{ apply_lesson.gap_days }} day{{ apply_lesson.gap_days|pluralize }}</strong>
+        in a row. Logging today keeps "missed once" from becoming a new
+        habit.
+      </p>
+      <form method="post" action="{% url 'habits:log_entry' tracker.id %}" class="apply-block__form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Log today</button>
+      </form>
+    {% else %}
+      <p class="apply-block__sub">
+        No current gap — you're in the clear. Log today when you're done.
+      </p>
+      <form method="post" action="{% url 'habits:log_entry' tracker.id %}" class="apply-block__form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Log today</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endif %}

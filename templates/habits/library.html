@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Habit library · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell" x-data="{category: 'all'}">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:today' %}">‹</a>
+      <span class="title">Habit library</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">Pick a starting point</h2>
+      <p class="screen-sub">Start from a template, or build your own.</p>
+
+      <input
+        class="search"
+        type="search"
+        name="q"
+        placeholder="Search habits…"
+        value="{{ q }}"
+        hx-get="{% url 'habits:library' %}"
+        hx-trigger="input changed delay:200ms, search"
+        hx-target="#template-list"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        autocomplete="off"
+      />
+
+      <div class="chip-row">
+        {% for cat in categories %}
+          <button
+            type="button"
+            class="chip"
+            :class="category === '{{ cat.value }}' ? 'active' : ''"
+            @click="category = '{{ cat.value }}'"
+          >{{ cat.label }}</button>
+        {% endfor %}
+      </div>
+
+      {% include "habits/_template_list.html" %}
+    </div>
+  </div>
+{% endblock %}

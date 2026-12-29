@@ -1,0 +1,39 @@
+{% comment %}
+The list half of the library screen. HTMX swaps this whole fragment when
+the user types in the search box. The parent `x-data="{category: ...}"`
+wraps this div so Alpine's chip-row filter still applies after each swap.
+{% endcomment %}
+<div id="template-list">
+  {% for template in templates %}
+    <a
+      href="{% url 'habits:new' %}?template={{ template.slug }}"
+      class="template"
+      x-show="category === 'all' || category === '{{ template.category|lower }}'"
+      x-transition
+    >
+      <div class="icon">{{ template.icon }}</div>
+      <div class="body">
+        <h4>{{ template.name }}</h4>
+        <p>{{ template.description }}</p>
+      </div>
+    </a>
+  {% endfor %}
+
+  {% if not templates %}
+    <div class="empty-state">
+      <p>
+        No templates match
+        {% if q %}"<strong>{{ q }}</strong>"{% else %}that filter{% endif %}.
+      </p>
+      <a class="btn btn-primary" href="{% url 'habits:new' %}">Build a custom habit</a>
+    </div>
+  {% else %}
+    <a href="{% url 'habits:new' %}" class="template template--custom">
+      <div class="icon">➕</div>
+      <div class="body">
+        <h4>Build a custom habit</h4>
+        <p>Start from scratch with your own name, goal, and schedule.</p>
+      </div>
+    </a>
+  {% endif %}
+</div>

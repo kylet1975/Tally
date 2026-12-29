@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Set your morning time · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="screen-inner" style="padding-top: 48px;">
+      <h2 class="screen-title">Morning check-in</h2>
+      <p class="screen-sub">
+        Each morning, Tally will nudge you to pick which habits you're
+        doing today. Pick a time that fits your actual morning.
+      </p>
+
+      <form method="post" style="margin-top: 28px;">
+        {% csrf_token %}
+
+        <div class="field">
+          <label for="morning_push_time">Nudge me at</label>
+          <input
+            type="time"
+            id="morning_push_time"
+            name="morning_push_time"
+            value="{{ morning_push_time|time:'H:i' }}"
+            style="font-size: 18px; padding: 10px; border-radius: 10px; border: 0.5px solid var(--rule); width: 100%;"
+          />
+        </div>
+
+        <button class="btn btn-primary" type="submit" style="margin-top: 20px;">
+          Save and start
+        </button>
+        <button class="btn btn-ghost" type="submit" name="action" value="skip" style="margin-top: 8px;">
+          I'll set this later
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

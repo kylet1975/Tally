@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if mode == 'edit' %}Edit habit{% else %}New habit{% endif %} · Tally
+{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      {% if mode == 'edit' %}
+        <a class="back" href="{% url 'habits:today' %}">‹ Today</a>
+      {% else %}
+        <a class="back" href="{% url 'habits:library' %}">‹ Library</a>
+      {% endif %}
+      <span class="title">
+        {% if mode == 'edit' %}Edit habit{% else %}New habit{% endif %}
+      </span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      {% if mode == 'edit' %}
+        <h2 class="screen-title">Edit {{ tracker.name }}</h2>
+        <p class="screen-sub">Change what you're tracking without losing your streak.</p>
+      {% elif template %}
+        <h2 class="screen-title">{{ template.icon }} {{ template.name }}</h2>
+        <p class="screen-sub">Starting from a template. You can change anything.</p>
+      {% else %}
+        <h2 class="screen-title">Outline your habit</h2>
+        <p class="screen-sub">A few quick fields and you're off.</p>
+      {% endif %}
+
+      {% include "_partials/_messages.html" %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% with field=form.name %}{% include "_partials/_form_field.html" %}{% endwith %}
+        {% with field=form.why %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+        <div class="field-row">
+          {% with field=form.target %}{% include "_partials/_form_field.html" %}{% endwith %}
+          {% with field=form.unit %}{% include "_partials/_form_field.html" %}{% endwith %}
+        </div>
+
+        <div x-data="{ pattern: '{{ form.cadence_pattern.value|default:form.cadence_pattern.initial }}' }">
+          {% with field=form.cadence_pattern %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+          <div x-show="pattern === 'custom'" x-cloak class="field">
+            <label>{{ form.cadence_days.label }}</label>
+            <div class="day-chips">
+              {% for checkbox in form.cadence_days %}
+                <label class="day-chip">
+                  {{ checkbox.tag }}
+                  <span>{{ checkbox.choice_label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if form.cadence_days.errors %}
+              <ul class="errorlist">
+                {% for error in form.cadence_days.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        {% with field=form.reminder_time %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+        {% comment %}
+        Autocomplete suggestions for the unit field. Not binding; users can
+        still type anything. Matches the units our templates ship with.
+        {% endcomment %}
+        <datalist id="unit-suggestions">
+          <option value="minutes"></option>
+          <option value="cups"></option>
+          <option value="pages"></option>
+          <option value="session"></option>
+          <option value="things"></option>
+          <option value="line"></option>
+          <option value="night"></option>
+        </datalist>
+
+        <button class="btn btn-primary" type="submit">
+          {% if mode == 'edit' %}Save changes{% else %}Save habit{% endif %}
+        </button>
+      </form>
+
+      {% if mode == 'edit' %}
+        <a class="btn btn-ghost" href="{% url 'habits:archive' tracker.id %}">Archive this habit</a>
+      {% else %}
+        {% if template %}
+          <a class="btn btn-ghost" href="{% url 'habits:library' %}">Pick a different template</a>
+        {% else %}
+          <a class="btn btn-ghost" href="{% url 'habits:library' %}">Browse templates instead</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

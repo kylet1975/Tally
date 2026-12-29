@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Calendars · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:today' %}">‹ Today</a>
+      <span class="title">Calendars</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">Connect your calendar</h2>
+      <p class="screen-sub">
+        Reminders land in the same place you already look.
+      </p>
+
+      {% include "_partials/_messages.html" %}
+
+      {% for row in rows %}
+        <div class="provider-card">
+          <div class="provider-card__body">
+            <h4>{{ row.label }}</h4>
+            {% if row.connection %}
+              <div class="meta">
+                {% if row.connection.account_email %}
+                  {{ row.connection.account_email }} ·
+                {% endif %}
+                {% if row.needs_reconnect %}
+                  <span class="tag tag--warn">Reconnect needed</span>
+                {% else %}
+                  <span class="tag tag--ok">Connected</span>
+                {% endif %}
+              </div>
+            {% elif not row.is_configured and row.provider != "apple-ics" %}
+              <div class="meta"><span class="tag">Not configured on this environment</span></div>
+            {% else %}
+              <div class="meta">Not connected</div>
+            {% endif %}
+          </div>
+
+          <div class="provider-card__actions">
+            {% if row.connection %}
+              <form method="post" action="{% url 'calendars:disconnect' row.provider %}">
+                {% csrf_token %}
+                <button class="btn" type="submit">Disconnect</button>
+              </form>
+            {% elif row.is_configured %}
+              <form method="post" action="{% url 'calendars:connect' row.provider %}">
+                {% csrf_token %}
+                <button class="btn btn-primary" type="submit">
+                  {% if row.provider == "apple-ics" %}Set up{% else %}Connect{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+
+      <p class="section-head">Apple Calendar subscription URL</p>
+      <p class="footnote" style="text-align:left; margin: 0 0 8px;">
+        In Apple Calendar: File → New Calendar Subscription, then paste this URL.
+        Updates land on your next calendar refresh (Apple decides how often).
+      </p>
+      <input class="search" type="text" readonly value="{{ ics_url }}" onclick="this.select();" />
+
+      <p class="section-head">What gets written</p>
+      <ul style="padding-left: 18px; color: var(--ink-soft); font-size: 13px;">
+        <li>One recurring event per habit, at its reminder time</li>
+        <li>Marked <code>free</code> so it never blocks your calendar</li>
+        <li>Removed from your calendar when you archive the habit</li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}

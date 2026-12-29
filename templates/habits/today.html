@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Habits · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <header class="app-header-lg">
+      <svg class="app-header-lg__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="4"  y1="4" x2="4"  y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="9"  y1="4" x2="9"  y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="14" y1="4" x2="14" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="19" y1="4" x2="19" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="2"  y1="20" x2="21" y2="4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <h1 class="app-header-lg__title">Habits</h1>
+    </header>
+
+    <div class="screen-inner">
+      <div class="today-strip">
+        <p class="today-strip__date">{{ today_date|date:"l, F j" }}</p>
+        <p class="today-strip__sub">
+          {% if total_today %}
+            {{ done_today }} of {{ total_today }} done today
+          {% else %}
+            No habits scheduled today
+          {% endif %}
+        </p>
+      </div>
+
+      {% include "_partials/_messages.html" %}
+
+      {% if show_pick_link %}
+        <a class="pick-nudge" href="{% url 'habits:pick_today' %}">
+          <span>Review today's habits</span>
+          <span aria-hidden="true">›</span>
+        </a>
+      {% endif %}
+
+      {% if rows %}
+        <div id="today-habits" class="habit-list">
+          {% for row in rows %}
+            {% include "habits/_habit_row.html" with row=row %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>No habits yet. Pick a starting point from the library.</p>
+          <a class="btn btn-primary" href="{% url 'habits:library' %}">Browse the habit library</a>
+        </div>
+      {% endif %}
+
+      <a class="btn" href="{% url 'habits:library' %}" style="margin-top: 12px;">+ Add a habit</a>
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='habits' %}
+{% endblock %}

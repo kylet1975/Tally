@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Pick today's habits · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:today' %}">‹ Today</a>
+      <span class="title">Pick today</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">What are you doing today?</h2>
+      <p class="screen-sub">Pre-checked ones match your weekly pattern. Uncheck anything you're skipping today.</p>
+
+      {% include "_partials/_messages.html" %}
+
+      {% if rows %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="list-group">
+            {% for row in rows %}
+              <label class="list-group__row pick-row">
+                <input
+                  type="checkbox"
+                  name="tracker_ids"
+                  value="{{ row.tracker.id }}"
+                  {% if row.is_armed %}checked{% endif %}
+                />
+                <span class="pick-row__icon" aria-hidden="true">
+                  {% if row.tracker.template.icon %}{{ row.tracker.template.icon }}{% else %}·{% endif %}
+                </span>
+                <span class="pick-row__name">{{ row.tracker.name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+
+          <button class="btn btn-primary" type="submit" style="margin-top: 20px;">Lock in today</button>
+        </form>
+      {% else %}
+        <div class="empty-state">
+          <p>No habits to pick from yet.</p>
+          <a class="btn btn-primary" href="{% url 'habits:library' %}">Browse the library</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='habits' %}
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Add to home screen · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:today' %}">‹ Today</a>
+      <span class="title">Add to home screen</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">One tap, right from your home screen</h2>
+      <p class="screen-sub">
+        Tally works offline and launches like a native app once installed.
+      </p>
+
+      {% comment %}
+      If Chrome's install prompt is available, show it — saves the user
+      the manual walkthrough below.
+      {% endcomment %}
+      <div x-data="installPrompt">
+        <button
+          class="btn btn-primary"
+          x-show="canInstall"
+          @click="install()"
+          x-cloak
+        >Install Tally</button>
+
+        <p class="footnote" x-show="installed" x-cloak>
+          You already have Tally installed. Open it from your home screen.
+        </p>
+      </div>
+
+      <p class="section-head">iPhone (Safari)</p>
+      <div class="walkthrough-step">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Open Tally in Safari</h4>
+          <p>If you're reading this on Safari, you're set.</p>
+        </div>
+      </div>
+      <div class="walkthrough-step">
+        <div class="step-num">2</div>
+        <div>
+          <h4>Tap the Share button</h4>
+          <p>The square-with-arrow at the bottom of Safari.</p>
+        </div>
+      </div>
+      <div class="walkthrough-step">
+        <div class="step-num">3</div>
+        <div>
+          <h4>Choose "Add to Home Screen"</h4>
+          <p>Scroll the share sheet if you don't see it right away.</p>
+        </div>
+      </div>
+      <div class="walkthrough-step">
+        <div class="step-num">4</div>
+        <div>
+          <h4>Open the Tally icon like any other app</h4>
+          <p>No address bar, no browser tabs. Just today's habits.</p>
+        </div>
+      </div>
+
+      <p class="section-head">Android (Chrome)</p>
+      <div class="walkthrough-step">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Tap the three-dot menu, top right</h4>
+          <p>Or use the <strong>Install Tally</strong> button above when it appears.</p>
+        </div>
+      </div>
+      <div class="walkthrough-step">
+        <div class="step-num">2</div>
+        <div>
+          <h4>Choose "Install app"</h4>
+          <p>(Or "Add to Home screen" depending on your Chrome version.)</p>
+        </div>
+      </div>
+
+      <p class="section-head">One habit per icon</p>
+      <p style="color: var(--muted); font-size: 13px;">
+        You can also install a single habit as its own home-screen icon.
+        Open any habit from Today and use the share menu from
+        <code>/t/&lt;habit&gt;/</code> — tapping that icon lands straight on
+        that one habit, nothing else.
+      </p>
+
+      <a class="btn" href="{% url 'habits:today' %}">Done — back to Today</a>
+    </div>
+  </div>
+{% endblock %}

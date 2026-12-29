@@ -1,0 +1,55 @@
+{% comment %}
+Fixed bottom tab bar. App-style tiles: Habits / Analytics / Learn /
+Settings. Active tab fills with surface-2 and inks the accent color.
+`active_tab` passed from each view decides which tile is highlighted.
+The strip scrolls horizontally on narrow screens so tiles stay the
+same size instead of shrinking.
+{% endcomment %}
+<nav class="tab-bar" aria-label="Primary">
+  <a
+    href="{% url 'habits:today' %}"
+    class="tab-bar__item {% if active_tab == 'habits' %}is-active{% endif %}"
+    {% if active_tab == 'habits' %}aria-current="page"{% endif %}
+  >
+    <svg class="tab-bar__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="5" width="16" height="3.5" rx="1.75" fill="currentColor"/>
+      <rect x="4" y="10.25" width="16" height="3.5" rx="1.75" fill="currentColor"/>
+      <rect x="4" y="15.5" width="16" height="3.5" rx="1.75" fill="currentColor"/>
+    </svg>
+    <span>Habits</span>
+  </a>
+  <a
+    href="{% url 'habits:stats' %}"
+    class="tab-bar__item {% if active_tab == 'analytics' %}is-active{% endif %}"
+    {% if active_tab == 'analytics' %}aria-current="page"{% endif %}
+  >
+    <svg class="tab-bar__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3.5" y="13" width="4" height="7" rx="1" fill="currentColor"/>
+      <rect x="10" y="8" width="4" height="12" rx="1" fill="currentColor"/>
+      <rect x="16.5" y="4" width="4" height="16" rx="1" fill="currentColor"/>
+    </svg>
+    <span>Analytics</span>
+  </a>
+  <a
+    href="{% url 'learn:index' %}"
+    class="tab-bar__item {% if active_tab == 'learn' %}is-active{% endif %}"
+    {% if active_tab == 'learn' %}aria-current="page"{% endif %}
+  >
+    <svg class="tab-bar__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 5h11a4 4 0 0 1 4 4v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M4 5v14h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <span>Learn</span>
+  </a>
+  <a
+    href="{% url 'accounts:settings' %}"
+    class="tab-bar__item {% if active_tab == 'settings' %}is-active{% endif %}"
+    {% if active_tab == 'settings' %}aria-current="page"{% endif %}
+  >
+    <svg class="tab-bar__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" fill="currentColor"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+    <span>Settings</span>
+  </a>
+</nav>

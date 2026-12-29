@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Create account · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      <a class="back" href="{% url 'accounts:welcome' %}">‹ Back</a>
+      <span class="title">Create account</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">Create your account</h2>
+      <p class="screen-sub">We use your email to sync habits across devices.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% with field=form.email %}{% include "_partials/_form_field.html" %}{% endwith %}
+        {% with field=form.password %}{% include "_partials/_form_field.html" %}{% endwith %}
+
+        <button class="btn btn-primary" type="submit">Create account</button>
+      </form>
+
+      <a class="btn btn-ghost" href="{% url 'accounts:sign_in' %}">Sign in instead</a>
+    </div>
+  </div>
+{% endblock %}

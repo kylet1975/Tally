@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#2f5d50"/>
+
+  <!-- arms: brain lifting the dumbbell overhead -->
+  <g stroke="#f6b8c8" stroke-width="20" stroke-linecap="round" fill="none">
+    <path d="M196 258 Q168 214 190 156"/>
+    <path d="M316 258 Q344 214 322 156"/>
+  </g>
+
+  <!-- dumbbell -->
+  <rect x="154" y="144" width="204" height="22" rx="11" fill="#e9eef0"/>
+  <rect x="124" y="112" width="32" height="86" rx="10" fill="#ffffff"/>
+  <rect x="102" y="126" width="24" height="58" rx="9" fill="#ffffff"/>
+  <rect x="356" y="112" width="32" height="86" rx="10" fill="#ffffff"/>
+  <rect x="386" y="126" width="24" height="58" rx="9" fill="#ffffff"/>
+  <!-- hands -->
+  <circle cx="190" cy="155" r="17" fill="#f6b8c8"/>
+  <circle cx="322" cy="155" r="17" fill="#f6b8c8"/>
+
+  <!-- brain: overlapping lobes -->
+  <g fill="#f6b8c8">
+    <circle cx="214" cy="268" r="50"/>
+    <circle cx="298" cy="268" r="50"/>
+    <circle cx="176" cy="316" r="50"/>
+    <circle cx="336" cy="316" r="50"/>
+    <circle cx="206" cy="362" r="46"/>
+    <circle cx="306" cy="362" r="46"/>
+    <circle cx="256" cy="332" r="62"/>
+  </g>
+
+  <!-- fissure and folds -->
+  <g stroke="#c9667f" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M256 236 Q246 270 258 304 Q268 340 254 396"/>
+    <path d="M178 296 Q206 288 214 312"/>
+    <path d="M196 352 Q222 344 230 368"/>
+    <path d="M216 252 Q236 262 228 284"/>
+    <path d="M334 296 Q306 288 298 312"/>
+    <path d="M316 352 Q290 344 282 368"/>
+    <path d="M296 252 Q276 262 284 284"/>
+  </g>
+</svg>

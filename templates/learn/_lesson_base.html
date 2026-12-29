@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} · Learn · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <div class="appheader">
+      <a class="back" href="{% url 'learn:index' %}">‹ Learn</a>
+      <span class="title">Lesson {{ lesson.number }}</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <header class="lesson-head">
+        <div class="lesson-head__eyebrow">Lesson {{ lesson.number }} · {{ lesson.read_minutes }} min</div>
+        <h1 class="lesson-head__title">{{ lesson.title }}</h1>
+        <p class="lesson-head__hook">{{ lesson.hook }}</p>
+      </header>
+
+      <article class="lesson-body">
+        {% block lesson_body %}{% endblock %}
+      </article>
+
+      {% include "learn/_apply_cta.html" %}
+
+      <p class="learn-credit">
+        Idea credit: <em>Atomic Habits</em> by James Clear.
+      </p>
+
+      <div class="lesson-nav">
+        {% if prev_lesson %}
+          <a class="lesson-nav__link lesson-nav__link--prev" href="{% url 'learn:lesson' prev_lesson.slug %}">
+            <span class="lesson-nav__dir">‹ Previous</span>
+            <span class="lesson-nav__title">{{ prev_lesson.title }}</span>
+          </a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        {% if next_lesson %}
+          <a class="lesson-nav__link lesson-nav__link--next" href="{% url 'learn:lesson' next_lesson.slug %}">
+            <span class="lesson-nav__dir">Next ›</span>
+            <span class="lesson-nav__title">{{ next_lesson.title }}</span>
+          </a>
+        {% else %}
+          <span></span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='learn' %}
+{% endblock %}

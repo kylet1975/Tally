@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ tracker.name }} · Tally{% endblock %}
+
+{% comment %}
+Per-tracker install URL. When the user installs this page as its own
+home-screen icon, the manifest below sets `name` and `start_url` to make
+that icon open straight to this one habit.
+{% endcomment %}
+{% block manifest_qs %}?tracker={{ tracker.slug }}{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:today' %}">‹ Today</a>
+      <span class="title">{{ tracker.name }}</span>
+      <span class="right">
+        <a class="back" href="{% url 'habits:edit' tracker.id %}">Edit</a>
+      </span>
+    </div>
+
+    <div class="screen-inner">
+      <p class="today-greeting">{{ today_date|date:"l · F j" }}</p>
+      <h2 class="today-date">{{ tracker.name }}</h2>
+      {% if tracker.why %}
+        <p class="screen-sub">{{ tracker.why }}</p>
+      {% endif %}
+
+      <div id="focus-habit" style="margin-top: 20px;">
+        {% include "habits/_habit_row.html" with row=row %}
+      </div>
+
+      <p class="footnote" style="margin-top: 32px;">
+        This is your one-habit home-screen view. Tap once to log.
+      </p>
+
+      <a class="btn btn-ghost" href="{% url 'habits:today' %}">See all habits</a>
+    </div>
+  </div>
+{% endblock %}

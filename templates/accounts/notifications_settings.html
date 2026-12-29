@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Notifications · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell">
+    <div class="appheader">
+      <a class="back" href="{% url 'habits:today' %}">‹ Today</a>
+      <span class="title">Notifications</span>
+      <span class="right"></span>
+    </div>
+
+    <div class="screen-inner">
+      <h2 class="screen-title">Notifications</h2>
+      <p class="screen-sub">Signed in as {{ user.email }}</p>
+
+      {% include "_partials/_messages.html" %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-row__label">Daily reminders</div>
+            <div class="toggle-row__sub">Push at each habit's scheduled time.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" name="daily_reminders" {% if daily_reminders %}checked{% endif %} />
+            <span class="switch__track"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-row__label">Streak milestones</div>
+            <div class="toggle-row__sub">Push when you hit 7, 21, 50, 100 days.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" name="streak_milestones" {% if streak_milestones %}checked{% endif %} />
+            <span class="switch__track"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-row__label">Morning planning time</div>
+            <div class="toggle-row__sub">Local time for the daily "pick today's habits" push.</div>
+          </div>
+          <input
+            type="time"
+            name="morning_push_time"
+            value="{{ morning_push_time|time:'H:i' }}"
+            style="font-size: 16px; padding: 6px 10px; border-radius: 8px; border: 0.5px solid var(--rule);"
+          />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Save changes</button>
+      </form>
+
+      <p class="section-head">Devices</p>
+      <p class="footnote" style="text-align: left; margin: 0 0 12px;">
+        {% if subscription_count %}
+          {{ subscription_count }} device{{ subscription_count|pluralize }} subscribed.
+        {% else %}
+          No devices subscribed yet. Enable notifications on Today after your
+          first log — the button appears once you've tapped at least one habit.
+        {% endif %}
+      </p>
+
+      <div x-data="pushSubscriber">
+        <button
+          class="btn"
+          x-show="supported && !subscribed"
+          @click="subscribe()"
+          x-cloak
+        >Enable notifications on this device</button>
+
+        <button
+          class="btn btn-ghost"
+          x-show="supported && subscribed"
+          @click="unsubscribe()"
+          x-cloak
+        >Turn off on this device</button>
+
+        <p class="footnote" x-show="!supported" x-cloak>
+          Push notifications aren't available on this browser. On iPhone,
+          install Tally from the
+          <a href="{% url 'habits:pwa_install' %}">home-screen walkthrough</a>
+          first — Safari only supports push after the PWA is installed.
+        </p>
+      </div>
+
+      <p class="section-head" style="margin-top: 24px;">Diagnostics</p>
+      <p class="footnote" style="text-align: left; margin: 0 0 12px;">
+        Fires a one-off notification right now, bypassing the schedule.
+        If nothing arrives, the issue is in the subscribe flow, the
+        service worker, or (on iPhone) the home-screen install.
+      </p>
+
+      <div x-data="pushTester" style="margin-bottom: 16px;">
+        <button
+          class="btn btn-ghost"
+          type="button"
+          @click="fire()"
+          :disabled="busy"
+          x-text="busy ? 'Sending…' : 'Send test notification'"
+        >Send test notification</button>
+
+        <p
+          class="footnote"
+          style="text-align: left; margin: 8px 0 0;"
+          x-show="result"
+          x-text="result"
+          x-cloak
+        ></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("alpine:init", () => {
+      Alpine.data("pushTester", () => ({
+        busy: false,
+        result: "",
+        async fire() {
+          this.busy = true;
+          this.result = "";
+          try {
+            const res = await fetch("{% url 'push:test' %}", {
+              method: "POST",
+              headers: {
+                "X-CSRFToken": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "",
+              },
+            });
+            const data = await res.json();
+            if (data.reason === "no_subs") {
+              this.result = "No subscriptions on this account. Enable notifications on this device first.";
+            } else if (data.reason === "disabled") {
+              this.result = "Server VAPID keys aren't configured. Check Railway env vars.";
+            } else if (data.sent > 0) {
+              this.result = `Sent to ${data.sent} of ${data.subs} device${data.subs === 1 ? "" : "s"}. If nothing shows, the service worker or iOS install is the problem.`;
+            } else {
+              this.result = `Delivery failed on all ${data.subs} subscription${data.subs === 1 ? "" : "s"}. Dead endpoints may have been pruned — try re-enabling notifications.`;
+            }
+          } catch (err) {
+            this.result = "Request failed: " + err.message;
+          } finally {
+            this.busy = false;
+          }
+        },
+      }));
+    });
+  </script>
+{% endblock %}

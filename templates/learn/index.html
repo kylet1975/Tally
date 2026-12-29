@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Learn · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <header class="app-header-lg">
+      <svg class="app-header-lg__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h11a4 4 0 0 1 4 4v10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M4 5v14h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <h1 class="app-header-lg__title">Learn</h1>
+    </header>
+
+    <div class="screen-inner">
+      <p class="today-strip__date">Short lessons on building habits that stick.</p>
+
+      <div class="learn-grid">
+        {% for lesson in lessons %}
+          <a class="learn-card" href="{% url 'learn:lesson' lesson.slug %}">
+            <div class="learn-card__num">{{ lesson.number }}</div>
+            <div class="learn-card__body">
+              <div class="learn-card__title">{{ lesson.title }}</div>
+              <div class="learn-card__hook">{{ lesson.hook }}</div>
+              <div class="learn-card__meta">{{ lesson.read_minutes }} min read</div>
+            </div>
+            <span class="chev">›</span>
+          </a>
+        {% endfor %}
+      </div>
+
+      <p class="learn-credit">
+        Based on ideas from <em>Atomic Habits</em> by James Clear, rewritten in Tally's own words.
+      </p>
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='learn' %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Analytics · Tally{% endblock %}
+
+{% block body %}
+  <div class="phone-shell has-tab-bar">
+    <header class="app-header-lg">
+      <svg class="app-header-lg__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="4"  y1="4" x2="4"  y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="9"  y1="4" x2="9"  y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="14" y1="4" x2="14" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="19" y1="4" x2="19" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="2"  y1="20" x2="21" y2="4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <h1 class="app-header-lg__title">Analytics</h1>
+    </header>
+
+    <div class="screen-inner">
+      <p class="today-strip__date">A real look at your habit tracking.</p>
+
+      <div class="stat-grid stat-grid--compact">
+        <div class="stat">
+          <div class="stat__value">🔥 {{ longest_overall }}</div>
+          <div class="stat__label">Longest streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value">{{ rate_14 }}%</div>
+          <div class="stat__label">Last 14 days</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value">{{ active_count }}</div>
+          <div class="stat__label">Active habits</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value">{{ total_entries }}</div>
+          <div class="stat__label">Entries logged</div>
+        </div>
+      </div>
+
+      {% if rows %}
+        <div class="list-group__label">Your habits — tap for detail</div>
+        <div class="habit-card-grid">
+          {% for row in rows %}
+            <a class="habit-card" href="{% url 'habits:habit_analytics' row.tracker.slug %}">
+              <div class="habit-card__icon">
+                {% if row.tracker.template.icon %}{{ row.tracker.template.icon }}{% else %}·{% endif %}
+              </div>
+              <div class="habit-card__body">
+                <div class="habit-card__name">{{ row.tracker.name }}</div>
+                <div class="habit-card__meta">
+                  {% if row.required_14 %}
+                    {{ row.hits_14 }}/{{ row.required_14 }} this fortnight
+                  {% else %}
+                    No scheduled days yet
+                  {% endif %}
+                </div>
+              </div>
+              <div class="habit-card__right">
+                {% if row.current_streak %}
+                  <span class="streak-chip">
+                    <span class="streak-chip__flame" aria-hidden="true">🔥</span>{{ row.current_streak }}
+                  </span>
+                {% endif %}
+                <span class="chev">›</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>No habits to chart yet. Add one and come back after a few days.</p>
+          <a class="btn btn-primary" href="{% url 'habits:library' %}">Browse the library</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% include "_partials/_tab_bar.html" with active_tab='analytics' %}
+{% endblock %}

@@ -1,0 +1,21 @@
+# Phase A — core framework and prod serving
+Django>=5.0,<6.0
+psycopg[binary]>=3.1,<4.0
+django-environ>=0.11,<1.0
+whitenoise>=6.6,<7.0
+gunicorn>=21.2,<23.0
+uvicorn[standard]>=0.27,<1.0
+
+# Phase B — accounts
+argon2-cffi>=23.1,<24.0        # Argon2 password hashing (OWASP-recommended)
+django-ratelimit>=4.1,<5.0     # Brute-force protection on auth routes
+
+# Phase G — push notifications
+pywebpush>=2.0,<3.0            # Web Push protocol, VAPID signing
+cryptography>=42.0             # Fernet for calendar token encryption + pywebpush dep
+
+# Phase H — calendar integration
+requests-oauthlib>=1.3,<3.0    # OAuth 2.0 client for Microsoft Graph + Google Calendar
+
+# Email over HTTPS (Railway blocks outbound SMTP on non-Pro plans)
+django-anymail>=11.0,<14.0     # Brevo/Resend/Postmark/etc. via HTTPS API

@@ -1,0 +1,12 @@
+{% comment %}
+Shared datalist for the condition picker text input. Lists the user's own
+active trackers first, then the HabitTemplate library, deduped. One datalist
+ID per condition form is fine because each condition picker is only on-screen
+one at a time (the two forms on the focus page render independently of each
+other — one per `when`).
+{% endcomment %}
+<datalist id="condition-target-suggestions">
+  {% for name, group in form.datalist_options %}
+    <option value="{{ name }}" label="{{ group }}"></option>
+  {% endfor %}
+</datalist>
