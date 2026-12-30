@@ -31,6 +31,10 @@ if any(h.startswith("*.") for h in ALLOWED_HOSTS):
 # because it never submits forms.
 ALLOWED_HOSTS.append("healthcheck.railway.app")
 
+# Railway's deploy health probe requests /health/ with this Host header.
+# Added after the CSRF list is built; the probe never submits forms.
+ALLOWED_HOSTS.append("healthcheck.railway.app")
+
 # Database — Railway auto-injects DATABASE_URL
 DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["CONN_MAX_AGE"] = 600
