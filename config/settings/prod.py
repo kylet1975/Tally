@@ -16,7 +16,7 @@ env = environ.Env()
 SECRET_KEY = env("SECRET_KEY")
 
 DEBUG = False
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*.up.railway.app"])
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[".up.railway.app"])
 # Leading-dot hosts (".up.railway.app") are Django's subdomain wildcard; CSRF
 # origins need the "*." form instead.
 CSRF_TRUSTED_ORIGINS = [
@@ -26,6 +26,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 if any(h.startswith("*.") for h in ALLOWED_HOSTS):
     CSRF_TRUSTED_ORIGINS.append("https://*.up.railway.app")
+
+# Railway's deploy health probe requests /health/ with this Host header.
+# Added after the CSRF list is built; the probe never submits forms.
+ALLOWED_HOSTS.append("healthcheck.railway.app")
 
 # Database — Railway auto-injects DATABASE_URL
 DATABASES = {"default": env.db("DATABASE_URL")}
