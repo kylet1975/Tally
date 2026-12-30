@@ -16,7 +16,7 @@ env = environ.Env()
 SECRET_KEY = env("SECRET_KEY")
 
 DEBUG = False
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*.up.railway.app"])
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[".up.railway.app"])
 # Leading-dot hosts (".up.railway.app") are Django's subdomain wildcard; CSRF
 # origins need the "*." form instead.
 CSRF_TRUSTED_ORIGINS = [
@@ -26,6 +26,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 if any(h.startswith("*.") for h in ALLOWED_HOSTS):
     CSRF_TRUSTED_ORIGINS.append("https://*.up.railway.app")
+# Railway's deploy health check sends this Host header. Added after the env
+# value so it applies when ALLOWED_HOSTS is set, and after the CSRF origins
+# because it never submits forms.
+ALLOWED_HOSTS.append("healthcheck.railway.app")
 
 # Database — Railway auto-injects DATABASE_URL
 DATABASES = {"default": env.db("DATABASE_URL")}
@@ -64,6 +68,8 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Tally <no-reply@tally.lo
 # Security headers
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
+# The health check needs a 200, not a redirect to HTTPS.
+SECURE_REDIRECT_EXEMPT = [r"^health/$"]
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = 31_536_000
