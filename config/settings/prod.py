@@ -26,10 +26,6 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 if any(h.startswith("*.") for h in ALLOWED_HOSTS):
     CSRF_TRUSTED_ORIGINS.append("https://*.up.railway.app")
-# Railway's deploy health check sends this Host header. Added after the env
-# value so it applies when ALLOWED_HOSTS is set, and after the CSRF origins
-# because it never submits forms.
-ALLOWED_HOSTS.append("healthcheck.railway.app")
 
 # Railway's deploy health probe requests /health/ with this Host header.
 # Added after the CSRF list is built; the probe never submits forms.
