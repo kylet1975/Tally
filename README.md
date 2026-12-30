@@ -120,6 +120,8 @@ for what they cover and what they deliberately don't.
 cookies, HSTS, WhiteNoise's manifest static storage, and email over an HTTPS
 API. It requires `SECRET_KEY` and `DATABASE_URL` to be set. `Procfile` and
 `railway.toml` configure the web service on [Railway](https://railway.app).
+Railway's deploy health check requests `/health/` over plain HTTP, so prod
+allows its host and exempts that path from the HTTPS redirect.
 
 #### Scheduled jobs
 
