@@ -1,5 +1,5 @@
 """
-Railway cron fires this every minute. Finds users whose trackers have
+Railway cron fires this every 5 minutes. Finds users whose trackers have
 changed in the last few minutes (via the "dirty" cache marker written by
 `apps.calendars.signals`) and flushes each one's connections to the real
 providers.

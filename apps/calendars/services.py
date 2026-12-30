@@ -30,7 +30,7 @@ from .providers.ics import build_ics_body  # noqa: F401 (re-exported helper)
 log = logging.getLogger(__name__)
 
 DIRTY_KEY = "calendar.dirty.{user_id}"
-DIRTY_TTL = 300  # 5 minutes — long enough to survive a 1-minute cron miss
+DIRTY_TTL = 900  # 15 minutes — survives a missed run of the 5-minute cron
 
 
 # ---------------------------------------------------------------------------

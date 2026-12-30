@@ -10,43 +10,8 @@ healthcheckPath = "/health/"
 healthcheckTimeout = 60
 restartPolicyType = "ON_FAILURE"
 
-# Daily reminder dispatch loop — queries trackers whose reminder_time
-# falls in the current 5-min bucket (in each user's timezone) and sends
-# Web Push. Milestones are sent at write time, not here.
-[[cron]]
-name = "send-reminders"
-schedule = "*/5 * * * *"
-command = "python manage.py send_reminders"
-
-# Debounced calendar sync — flushes "dirty" users whose trackers changed
-# in the last few minutes. Works alongside the signal in apps.calendars.signals.
-[[cron]]
-name = "sync-pending-calendars"
-schedule = "* * * * *"
-command = "python manage.py sync_pending_calendars"
-
-# Phase M.2 — end-of-day rollover for conditional habits. Runs every 5 min;
-# the command itself only acts for users whose local time just crossed
-# midnight (0:00–0:05 in their timezone). Opens new ConditionObligations
-# for yesterday's missed required sources and expires any whose grace
-# period has run out.
-[[cron]]
-name = "daily-rollover"
-schedule = "*/5 * * * *"
-command = "python manage.py daily_rollover"
-
-# Phase R.3 — morning "pick today's habits" push. The command itself
-# only fires in each user's local morning_push_time bucket, and skips
-# users who are already on autopilot (4+ auto-armed) or have already
-# picked today.
-[[cron]]
-name = "morning-push"
-schedule = "*/5 * * * *"
-command = "python manage.py morning_push"
-
-# Phase R.3 — afternoon nag. At 16:00 local, push users who still
-# haven't picked today's habits.
-[[cron]]
-name = "afternoon-nag"
-schedule = "*/5 * * * *"
-command = "python manage.py afternoon_nag"
+# Scheduled jobs are NOT defined here — Railway doesn't read [[cron]] blocks
+# from this file. Each job is its own Railway service deploying this repo
+# (branch main), with the same environment variables as web, a start
+# command of `python manage.py <command>`, and a cron schedule. See the
+# "Scheduled jobs" table in README.md.

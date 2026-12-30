@@ -119,8 +119,26 @@ for what they cover and what they deliberately don't.
 `config/settings/prod.py` is the production profile: Postgres, HTTPS-only
 cookies, HSTS, WhiteNoise's manifest static storage, and email over an HTTPS
 API. It requires `SECRET_KEY` and `DATABASE_URL` to be set. `Procfile` and
-`railway.toml` are set up for [Railway](https://railway.app), including the
-cron jobs that drive reminders.
+`railway.toml` configure the web service on [Railway](https://railway.app).
+
+#### Scheduled jobs
+
+Reminders and the daily loop run as management commands on a schedule.
+On Railway, each one is its **own cron service** deploying this repo, with the
+same environment variables as the web service. Railway does not read cron
+jobs from `railway.toml`. Each command only acts on users whose local time
+falls in the current 5-minute window, so all of them run every 5 minutes.
+
+| Service | Start command | Schedule | What it does |
+|---|---|---|---|
+| `send-reminders` | `python manage.py send_reminders` | `*/5 * * * *` | Per-habit reminder pushes |
+| `morning-push` | `python manage.py morning_push` | `*/5 * * * *` | "Pick today's habits" push at each user's chosen time |
+| `afternoon-nag` | `python manage.py afternoon_nag` | `*/5 * * * *` | 4 PM nudge for users who haven't picked yet |
+| `daily-rollover` | `python manage.py daily_rollover` | `*/5 * * * *` | Opens and expires conditional-habit obligations after midnight |
+| `sync-pending-calendars` | `python manage.py sync_pending_calendars` | `*/5 * * * *` | Pushes changed habits to connected calendars (only needed if calendar sync is configured) |
+
+Without these services, the app still works, but no reminders are sent and
+conditional habits never open their "you owe" obligations.
 
 ---
 
