@@ -1,6 +1,9 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout, get_user_model
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.mail import send_mail
 from django.shortcuts import redirect, render
@@ -15,6 +18,7 @@ from .preferences import get_pref, set_pref
 from .tokens import make_email_verify_token, read_email_verify_token
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 @require_GET
@@ -58,8 +62,17 @@ def sign_up(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
-            _send_verification_email(request, user)
             login(request, user)  # sign them in; verified_email_required bounces them
+            # The account exists either way. If the email fails (provider
+            # down, daily quota hit) they land on the same page and can use
+            # the resend button instead of hitting a 500 with a stuck account.
+            if not _send_verification_email(request, user):
+                messages.error(
+                    request,
+                    "Your account is set up, but we couldn't send the "
+                    "verification email just now. Try the resend button "
+                    "in a few minutes.",
+                )
             return redirect("accounts:verification_sent")
     else:
         form = SignUpForm()
@@ -82,6 +95,26 @@ def sign_out(request):
 def verification_sent(request):
     """A simple page explaining the verification email was sent."""
     return render(request, "accounts/verification_sent.html")
+
+
+@ratelimit(key="user", rate="3/10m", method="POST", block=False)
+@login_required
+@require_http_methods(["POST"])
+def resend_verification(request):
+    """
+    Send a fresh verification link to the signed-in user. Limited to 3 per
+    10 minutes per user so the button can't be used to burn the email quota.
+    """
+    if request.user.is_email_verified:
+        return redirect(settings.LOGIN_REDIRECT_URL)
+
+    if getattr(request, "limited", False):
+        messages.error(request, "That's a few tries already. Wait a few minutes and try again.")
+    elif _send_verification_email(request, request.user):
+        messages.success(request, f"Sent a new link to {request.user.email}.")
+    else:
+        messages.error(request, "We couldn't send the email just now. Try again in a few minutes.")
+    return redirect("accounts:verification_sent")
 
 
 @require_GET
@@ -203,26 +236,32 @@ def notifications_settings(request):
     })
 
 
-def _send_verification_email(request, user) -> None:
+def _send_verification_email(request, user) -> bool:
     """
     Build and send the verification email. In dev this prints to the terminal
-    (configured by EMAIL_BACKEND); in prod it goes through SMTP.
+    (configured by EMAIL_BACKEND); in prod it goes through the email API.
+    Returns False if sending failed; the error is logged, not raised.
     """
     token = make_email_verify_token(user)
     path = reverse("accounts:verify_email", kwargs={"token": token})
     link = request.build_absolute_uri(path)
-    send_mail(
-        subject="Verify your Tally email",
-        message=(
-            "Welcome to Tally.\n\n"
-            "Click the link below to verify your email and start tracking "
-            "habits:\n\n"
-            f"{link}\n\n"
-            "This link is good for 3 days. If you didn't sign up for Tally, "
-            "you can ignore this email."
-        ),
-        from_email=None,  # uses DEFAULT_FROM_EMAIL
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
+    try:
+        send_mail(
+            subject="Verify your Tally email",
+            message=(
+                "Welcome to Tally.\n\n"
+                "Click the link below to verify your email and start tracking "
+                "habits:\n\n"
+                f"{link}\n\n"
+                "This link is good for 3 days. If you didn't sign up for Tally, "
+                "you can ignore this email."
+            ),
+            from_email=None,  # uses DEFAULT_FROM_EMAIL
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+    except Exception:
+        logger.exception("Verification email to user %s failed", user.pk)
+        return False
+    return True
 

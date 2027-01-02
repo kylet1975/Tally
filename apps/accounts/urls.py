@@ -27,6 +27,7 @@ urlpatterns = [
 
     # Email verification
     path("verify/sent/", views.verification_sent, name="verification_sent"),
+    path("verify/resend/", views.resend_verification, name="resend_verification"),
     path("verify/<str:token>/", views.verify_email, name="verify_email"),
 
     # Password reset — Django's built-in views, with our templates.

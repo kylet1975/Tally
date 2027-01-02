@@ -76,3 +76,24 @@ class ProdSecretKeyRequired(SimpleTestCase):
             prod = _reload_prod_settings()
             self.assertEqual(prod.SECRET_KEY, real)
             self.assertFalse(prod.DEBUG)
+
+
+class ClientIpTests(SimpleTestCase):
+    """Rate limiting behind Railway's proxy keys on the real visitor IP."""
+
+    def _ip(self, **meta):
+        from django.test import RequestFactory
+        from apps.common.client_ip import client_ip
+        return client_ip(RequestFactory().get("/", REMOTE_ADDR="10.0.0.1", **meta))
+
+    def test_uses_proxy_written_entry(self):
+        self.assertEqual(self._ip(HTTP_X_FORWARDED_FOR="203.0.113.7"), "203.0.113.7")
+
+    def test_ignores_client_forged_entries(self):
+        self.assertEqual(
+            self._ip(HTTP_X_FORWARDED_FOR="1.2.3.4, 203.0.113.7"), "203.0.113.7"
+        )
+
+    def test_falls_back_to_remote_addr(self):
+        self.assertEqual(self._ip(), "10.0.0.1")
+        self.assertEqual(self._ip(HTTP_X_FORWARDED_FOR="not-an-ip"), "10.0.0.1")

@@ -4,7 +4,11 @@ single most important test in the project. Phase D+ will extend it to assert
 that user A cannot read user B's trackers, entries, push subs, or calendar
 connections.
 """
+from unittest import mock
+
 from django.contrib.auth import get_user_model
+from django.core import mail
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -82,6 +86,60 @@ class EmailVerificationTests(TestCase):
         self.client.force_login(u)
         response = self.client.get(reverse("habits:today"))
         self.assertRedirects(response, reverse("accounts:verification_sent"))
+
+
+class VerificationEmailFailureTests(TestCase):
+    """A failed send (provider down, daily quota hit) must not strand the account."""
+
+    def setUp(self):
+        cache.clear()  # rate-limit counters live in the cache
+
+    def test_sign_up_survives_email_failure(self):
+        with mock.patch("apps.accounts.views.send_mail", side_effect=Exception("quota")):
+            response = self.client.post(reverse("accounts:sign_up"), {
+                "email": "new@example.com",
+                "password": "correcthorse77",
+            }, follow=True)
+        self.assertRedirects(response, reverse("accounts:verification_sent"))
+        self.assertContains(response, "couldn&#x27;t send the verification email")
+        self.assertTrue(User.objects.filter(email="new@example.com").exists())
+
+    def test_resend_sends_a_new_link(self):
+        u = User.objects.create_user(email="k@example.com", password="correcthorse77")
+        self.client.force_login(u)
+        response = self.client.post(reverse("accounts:resend_verification"), follow=True)
+        self.assertRedirects(response, reverse("accounts:verification_sent"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["k@example.com"])
+        self.assertContains(response, "Sent a new link")
+
+    def test_resend_is_rate_limited(self):
+        u = User.objects.create_user(email="k@example.com", password="correcthorse77")
+        self.client.force_login(u)
+        for _ in range(4):
+            response = self.client.post(reverse("accounts:resend_verification"), follow=True)
+        self.assertEqual(len(mail.outbox), 3)
+        self.assertContains(response, "Wait a few minutes")
+
+    def test_resend_reports_email_failure(self):
+        u = User.objects.create_user(email="k@example.com", password="correcthorse77")
+        self.client.force_login(u)
+        with mock.patch("apps.accounts.views.send_mail", side_effect=Exception("down")):
+            response = self.client.post(reverse("accounts:resend_verification"), follow=True)
+        self.assertContains(response, "couldn&#x27;t send the email")
+
+    def test_resend_skips_verified_users(self):
+        u = User.objects.create_user(email="k@example.com", password="correcthorse77")
+        u.email_verified_at = timezone.now()
+        u.save()
+        self.client.force_login(u)
+        self.client.post(reverse("accounts:resend_verification"))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_resend_requires_sign_in(self):
+        response = self.client.post(reverse("accounts:resend_verification"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 0)
 
 
 class CrossUserIsolationTests(TestCase):

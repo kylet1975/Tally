@@ -44,6 +44,10 @@ CACHES = {
     }
 }
 
+# Behind Railway's proxy REMOTE_ADDR is the proxy, which would put every
+# visitor in one rate-limit bucket. Read the real client from X-Forwarded-For.
+RATELIMIT_IP_META_KEY = "apps.common.client_ip.client_ip"
+
 # Email — swap to a real provider (Resend / Postmark / Mailgun) before launch.
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = env("EMAIL_HOST", default="")
