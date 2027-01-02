@@ -38,15 +38,15 @@
       <div class="list-group">
         <div class="list-group__row">
           <span>Last 14 days</span>
-          <span class="chev" style="color: var(--ink);">{% if rate_14 is not None %}{{ rate_14 }}%{% else %}—{% endif %}</span>
+          <span class="list-group__value list-group__value--strong">{% if rate_14 is not None %}{{ rate_14 }}%{% else %}—{% endif %}</span>
         </div>
         <div class="list-group__row">
           <span>Last 30 days</span>
-          <span class="chev" style="color: var(--ink);">{% if rate_30 is not None %}{{ rate_30 }}%{% else %}—{% endif %}</span>
+          <span class="list-group__value list-group__value--strong">{% if rate_30 is not None %}{{ rate_30 }}%{% else %}—{% endif %}</span>
         </div>
         <div class="list-group__row">
           <span>All time</span>
-          <span class="chev" style="color: var(--ink);">{% if rate_all is not None %}{{ rate_all }}%{% else %}—{% endif %}</span>
+          <span class="list-group__value list-group__value--strong">{% if rate_all is not None %}{{ rate_all }}%{% else %}—{% endif %}</span>
         </div>
       </div>
 
@@ -56,18 +56,18 @@
           {% if best_weekday %}
             <div class="list-group__row">
               <span>Most-logged day</span>
-              <span class="chev" style="color: var(--ink);">{{ best_weekday }}</span>
+              <span class="list-group__value list-group__value--strong">{{ best_weekday }}</span>
             </div>
           {% endif %}
           {% if best_hour %}
             <div class="list-group__row">
               <span>Most-logged time</span>
-              <span class="chev" style="color: var(--ink);">{{ best_hour }}</span>
+              <span class="list-group__value list-group__value--strong">{{ best_hour }}</span>
             </div>
           {% endif %}
           <div class="list-group__row">
             <span>Days logged</span>
-            <span class="chev" style="color: var(--ink);">{{ total_logged }}</span>
+            <span class="list-group__value list-group__value--strong">{{ total_logged }}</span>
           </div>
         </div>
       {% endif %}

@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tally — Night Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* =========================================================
+     TOKENS — light first, dark redefined twice (system + override)
+     ========================================================= */
+  :root {
+    color-scheme: light;
+    --page-bg: #e7e9f3;
+    --app-bg: #eef0f7;
+    --aurora-1: rgba(139, 124, 246, .30);
+    --aurora-2: rgba(32, 190, 168, .24);
+    --aurora-3: rgba(96, 150, 250, .20);
+    --glass: rgba(255, 255, 255, .62);
+    --glass-strong: rgba(250, 251, 255, .80);
+    --glass-border: rgba(22, 26, 56, .07);
+    --glass-edge: rgba(255, 255, 255, .95);
+    --hairline: rgba(22, 26, 56, .10);
+    --hairline-strong: rgba(22, 26, 56, .22);
+    --fill-quiet: rgba(22, 26, 56, .06);
+    --seg-thumb: #ffffff;
+    --check-ring: rgba(22, 26, 56, .24);
+    --ink: #0f1222;
+    --ink-soft: #363b55;
+    --muted: #5a607a;
+    --accent: #0d7d72;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(13, 125, 114, .11);
+    --accent-line: rgba(13, 125, 114, .38);
+    --accent-glow: rgba(13, 125, 114, .38);
+    --streak: #9a4f0c;
+    --streak-soft: rgba(224, 130, 20, .15);
+    --danger: #c0332d;
+    --heat-0: rgba(22, 26, 56, .04);
+    --heat-1: rgba(13, 125, 114, .20);
+    --heat-2: rgba(13, 125, 114, .42);
+    --heat-3: rgba(13, 125, 114, .68);
+    --heat-4: #0d7d72;
+    --shadow: 0 1px 1px rgba(16, 20, 48, .04), 0 12px 30px -12px rgba(16, 20, 48, .22);
+    --shadow-lg: 0 50px 90px -30px rgba(30, 30, 80, .45), 0 0 0 1px rgba(16, 20, 48, .06);
+    --phone-frame: #1c1e28;
+    --phone-rim: #3a3d4c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page-bg: #06070e;
+      --app-bg: #0b0d1a;
+      --aurora-1: rgba(124, 108, 240, .40);
+      --aurora-2: rgba(45, 212, 191, .20);
+      --aurora-3: rgba(50, 74, 200, .32);
+      --glass: rgba(28, 32, 60, .55);
+      --glass-strong: rgba(18, 21, 42, .78);
+      --glass-border: rgba(255, 255, 255, .08);
+      --glass-edge: rgba(255, 255, 255, .07);
+      --hairline: rgba(255, 255, 255, .09);
+      --hairline-strong: rgba(255, 255, 255, .24);
+      --fill-quiet: rgba(255, 255, 255, .07);
+      --seg-thumb: rgba(255, 255, 255, .16);
+      --check-ring: rgba(255, 255, 255, .30);
+      --ink: #eef0fb;
+      --ink-soft: #c8cbe0;
+      --muted: #9ca1bd;
+      --accent: #5eead4;
+      --accent-ink: #032a25;
+      --accent-soft: rgba(94, 234, 212, .12);
+      --accent-line: rgba(94, 234, 212, .40);
+      --accent-glow: rgba(94, 234, 212, .42);
+      --streak: #fcc27a;
+      --streak-soft: rgba(252, 194, 122, .14);
+      --danger: #ff8d84;
+      --heat-0: rgba(255, 255, 255, .03);
+      --heat-1: rgba(94, 234, 212, .18);
+      --heat-2: rgba(94, 234, 212, .38);
+      --heat-3: rgba(94, 234, 212, .64);
+      --heat-4: #5eead4;
+      --shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 14px 34px -14px rgba(0, 0, 0, .7);
+      --shadow-lg: 0 50px 100px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .07);
+      --phone-frame: #000000;
+      --phone-rim: #2a2d3a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-bg: #06070e;
+    --app-bg: #0b0d1a;
+    --aurora-1: rgba(124, 108, 240, .40);
+    --aurora-2: rgba(45, 212, 191, .20);
+    --aurora-3: rgba(50, 74, 200, .32);
+    --glass: rgba(28, 32, 60, .55);
+    --glass-strong: rgba(18, 21, 42, .78);
+    --glass-border: rgba(255, 255, 255, .08);
+    --glass-edge: rgba(255, 255, 255, .07);
+    --hairline: rgba(255, 255, 255, .09);
+    --hairline-strong: rgba(255, 255, 255, .24);
+    --fill-quiet: rgba(255, 255, 255, .07);
+    --seg-thumb: rgba(255, 255, 255, .16);
+    --check-ring: rgba(255, 255, 255, .30);
+    --ink: #eef0fb;
+    --ink-soft: #c8cbe0;
+    --muted: #9ca1bd;
+    --accent: #5eead4;
+    --accent-ink: #032a25;
+    --accent-soft: rgba(94, 234, 212, .12);
+    --accent-line: rgba(94, 234, 212, .40);
+    --accent-glow: rgba(94, 234, 212, .42);
+    --streak: #fcc27a;
+    --streak-soft: rgba(252, 194, 122, .14);
+    --danger: #ff8d84;
+    --heat-0: rgba(255, 255, 255, .03);
+    --heat-1: rgba(94, 234, 212, .18);
+    --heat-2: rgba(94, 234, 212, .38);
+    --heat-3: rgba(94, 234, 212, .64);
+    --heat-4: #5eead4;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 14px 34px -14px rgba(0, 0, 0, .7);
+    --shadow-lg: 0 50px 100px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .07);
+    --phone-frame: #000000;
+    --phone-rim: #2a2d3a;
+  }
+
+  /* =========================================================
+     BASE
+     ========================================================= */
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; background: var(--page-bg); }
+  body {
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-feature-settings: "cv11";
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color .25s, color .25s;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 600px at 12% -10%, var(--aurora-1), transparent 60%),
+      radial-gradient(700px 520px at 100% 20%, var(--aurora-2), transparent 60%),
+      radial-gradient(800px 600px at 50% 120%, var(--aurora-3), transparent 60%);
+    opacity: .75;
+  }
+  button { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .i {
+    width: 22px; height: 22px;
+    fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .i-fill { fill: currentColor; stroke: none; }
+
+  /* =========================================================
+     SHELL — top bar, stage, design notes
+     ========================================================= */
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 28px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 20px 56px;
+  }
+  @media (max-width: 960px) { .shell { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .shell { padding: 12px 16px 40px; gap: 20px; } }
+
+  .panel {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
+    border-radius: 20px;
+  }
+
+  .top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 14px 18px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .brand small { color: var(--muted); font-weight: 500; font-size: 13px; letter-spacing: 0; }
+  .mark {
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--accent-ink);
+    background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 55%), var(--accent);
+    box-shadow: 0 6px 16px -6px var(--accent-glow), inset 0 0 0 .5px rgba(255,255,255,.3);
+  }
+  .mark .i { width: 18px; height: 18px; stroke-width: 2.1; }
+  .scene-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .scene-nav button, .theme-toggle {
+    font-size: 12.5px;
+    font-weight: 500;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--fill-quiet);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
+  }
+  .scene-nav button:hover, .theme-toggle:hover { color: var(--ink); border-color: var(--accent-line); }
+  .scene-nav button.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 6px 16px -8px var(--accent-glow);
+  }
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-left: auto;
+  }
+  .theme-toggle .i { width: 16px; height: 16px; }
+
+  .stage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 8px;
+    position: relative;
+    min-width: 0;
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    top: 80px; left: 50%;
+    width: 340px; height: 520px;
+    max-width: 90%;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, var(--accent-glow), transparent);
+    filter: blur(40px);
+    opacity: .35;
+    pointer-events: none;
+  }
+
+  /* ---------- Design notes ---------- */
+  .notes {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    padding: 22px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  @media (max-width: 960px) { .notes { position: static; max-height: none; } }
+  .notes .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .notes .eyebrow .idx {
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  .notes h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .notes p { margin: 0 0 10px; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+  .notes code {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--fill-quiet);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .notes .rule { height: 1px; background: var(--hairline); margin: 18px 0 16px; border: 0; }
+  .notes h3 {
+    font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 10px;
+  }
+  .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .swatch {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px; border-radius: 12px;
+    background: var(--fill-quiet);
+    font-size: 12px; color: var(--ink-soft);
+    min-width: 0;
+  }
+  .swatch b { display: block; font-weight: 600; color: var(--ink); font-size: 12px; }
+  .swatch span.chip-c {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(127,127,127,.3);
+  }
+  .notes .principles { margin: 0; padding: 0; list-style: none; }
+  .notes .principles li {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 13px; color: var(--ink-soft); margin-bottom: 6px;
+  }
+  .notes .principles .i { width: 16px; height: 16px; color: var(--accent); margin-top: 2px; stroke-width: 2.2; }
+
+  /* =========================================================
+     PHONE
+     ========================================================= */
+  .phone {
+    width: 360px;
+    max-width: 100%;
+    padding: 10px;
+    border-radius: 50px;
+    background: var(--phone-frame);
+    box-shadow: var(--shadow-lg), inset 0 0 0 1.5px var(--phone-rim);
+    position: relative;
+  }
+  .phone-screen {
+    position: relative;
+    height: 720px;
+    border-radius: 40px;
+    overflow: hidden;
+    background: var(--app-bg);
+    color: var(--ink);
+    isolation: isolate;
+    transition: background-color .25s;
+  }
+
+  /* Ambient aurora — the thing the glass blurs */
+  .aurora { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .aurora span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+    transition: transform .9s ease;
+  }
+  .aurora .a1 { width: 320px; height: 320px; left: -120px; top: -90px; background: var(--aurora-1); }
+  .aurora .a2 { width: 280px; height: 280px; right: -130px; top: 180px; background: var(--aurora-2); }
+  .aurora .a3 { width: 360px; height: 300px; left: -40px; bottom: -160px; background: var(--aurora-3); }
+  .phone-screen[data-active="today"] .a2,
+  .phone-screen[data-active="welcome"] .a2 { transform: translate(-30px, -120px) scale(1.15); }
+  .phone-screen[data-active="dashboard"] .a1 { transform: translate(120px, 30px); }
+  .phone-screen[data-active="settings"] .a3,
+  .phone-screen[data-active="notifications"] .a3,
+  .phone-screen[data-active="calendar"] .a3 { transform: translate(60px, -60px); }
+  .phone-screen[data-active="welcome"] .a1 { transform: translate(60px, 40px) scale(1.2); }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora span, * { transition: none !important; }
+  }
+
+  .status-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 48px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 26px 0 34px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    pointer-events: none;
+  }
+  .status-bar .sys { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+  .status-bar .sys svg { display: block; }
+  .island {
+    position: absolute;
+    top: 11px; left: 50%;
+    transform: translateX(-50%);
+    width: 90px; height: 27px;
+    border-radius: 20px;
+    background: #000;
+  }
+
+  /* Screens */
+  .screen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+  }
+  .screen.active { display: block; }
+  .scroller {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+  .scroller::-webkit-scrollbar { display: none; }
+
+  /* Collapsing nav bar */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 92px;
+    padding: 48px 6px 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    border-bottom: .5px solid transparent;
+    transition: background-color .2s, border-color .2s;
+  }
+  .screen.scrolled .nav {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+    border-bottom-color: var(--hairline);
+  }
+  .nav-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .2s, transform .2s;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .screen.scrolled .nav-title { opacity: 1; transform: none; }
+  .nav .left { justify-self: start; }
+  .nav .right { justify-self: end; }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px 0 4px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+  .nav-btn .i { width: 24px; height: 24px; stroke-width: 2.2; }
+  .nav-btn.icon-only { justify-content: center; padding: 0; }
+  .nav-btn.icon-only .i { width: 22px; height: 22px; stroke-width: 1.9; }
+  .nav-btn.round {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: var(--ink);
+    width: 40px; min-width: 40px; height: 40px; min-height: 40px;
+    position: relative;
+  }
+  .nav .right { display: flex; align-items: center; gap: 10px; padding-right: 10px; }
+  .nav-btn.round.add {
+    color: var(--accent-ink);
+    border-color: transparent;
+    background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,0) 55%), var(--accent);
+    box-shadow: 0 8px 20px -8px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .nav-btn.round.add .i { stroke-width: 2.4; }
+  .nav-btn.round::after { content: ""; position: absolute; inset: -3px; } /* 46px hit area */
+  .nav-btn.round .dot {
+    position: absolute; top: 8px; right: 9px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--app-bg);
+  }
+
+  /* Large title */
+  .lt { padding: 0 20px 4px; }
+  .lt .eyebrow {
+    margin: 0 0 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .01em;
+  }
+  .lt h1 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.12;
+
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .lt h1.long { font-size: 27px; }
+  .lt .sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .content { padding: 18px 16px 40px; }
+  .has-tabs .content { padding-bottom: 120px; }
+
+  /* Glass surface */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
+  }
+
+  /* Grouped inset lists */
+  .group-head {
+    margin: 24px 16px 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+  .group-head:first-child { margin-top: 4px; }
+  .group-foot { margin: 8px 16px 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .group { border-radius: 18px; overflow: hidden; }
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+  }
+  button.row { cursor: pointer; transition: background-color .15s; }
+  button.row:hover { background: var(--fill-quiet); }
+  button.row:focus-visible { outline-offset: -2px; }
+  #libList { --inset: 68px; }
+  .group > .row + .row::before,
+  .group > .row + .frow::before,
+  .group > .frow + .row::before,
+  .group > .frow + .frow::before {
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    left: var(--inset, 16px);
+    height: .5px;
+    background: var(--hairline);
+  }
+  .group > .row.is-first::before { display: none; }
+  .group.iconed { --inset: 58px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .row .r-title { font-size: 15.5px; font-weight: 500; letter-spacing: -0.01em; }
+  .row .r-sub { font-size: 12.5px; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+  .row .chev { color: var(--hairline-strong); width: 18px; height: 18px; stroke-width: 2.4; }
+  .row .value { color: var(--muted); font-size: 15px; }
+
+  /* Icon tiles */
+  .tile {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 60%), var(--c, #66718a);
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.25), 0 2px 6px -2px rgba(0,0,0,.25);
+  }
+  .tile .i { width: 19px; height: 19px; stroke-width: 2; }
+  .tile.lg { width: 42px; height: 42px; border-radius: 12px; }
+  .tile.lg .i { width: 22px; height: 22px; }
+  .t-teal { --c: #0f9f8f; }
+  .t-violet { --c: #7c5cf0; }
+  .t-blue { --c: #3b78ec; }
+  .t-amber { --c: #e2870b; }
+  .t-rose { --c: #e14c6c; }
+  .t-slate { --c: #66718a; }
+  .t-indigo { --c: #5760e8; }
+  .t-green { --c: #1f9d5f; }
+  .t-accent { --c: var(--accent); color: var(--accent-ink); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 18px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: transform .1s, filter .15s, background-color .15s;
+  }
+  .btn:active { transform: scale(.985); }
+  .btn-primary {
+    color: var(--accent-ink);
+    background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 55%), var(--accent);
+    box-shadow: 0 10px 26px -10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-glass {
+    color: var(--ink);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-color: var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
+  }
+  .btn-plain { background: transparent; color: var(--accent); font-weight: 500; }
+  .btn-plain:hover { background: var(--accent-soft); }
+  .btn-sm {
+    width: auto;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 13px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .btn-tinted { background: var(--fill-quiet); color: var(--ink); border-color: var(--glass-border); }
+  .stack > * + * { margin-top: 10px; }
+
+  /* Form rows */
+  .frow {
+    position: relative;
+    display: block;
+    padding: 10px 16px 11px;
+  }
+  .frow:focus-within { box-shadow: inset 0 0 0 2px var(--accent); border-radius: inherit; }
+  .group > .frow:focus-within { border-radius: 0; }
+  .group > .frow:first-child:focus-within { border-radius: 18px 18px 0 0; }
+  .group > .frow:last-child:focus-within { border-radius: 0 0 18px 18px; }
+  .group > .frow:only-child:focus-within { border-radius: 18px; }
+  .frow label, .flabel {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .01em;
+    margin-bottom: 2px;
+  }
+  .frow input, .frow textarea {
+    display: block;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px; /* no iOS zoom */
+    padding: 2px 0;
+    resize: none;
+    min-height: 26px;
+  }
+  .frow input::placeholder, .frow textarea::placeholder { color: var(--muted); opacity: .8; }
+  .frow.inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+  .frow.inline label { margin: 0; font-size: 15.5px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+  .frow.inline input[type="time"] {
+    width: auto;
+    text-align: right;
+    background: var(--fill-quiet);
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-height: 40px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Segmented control */
+  .seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 13px;
+    background: var(--fill-quiet);
+    border: 1px solid var(--glass-border);
+    margin-top: 6px;
+  }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 4px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.15;
+    margin: 0;
+    letter-spacing: -0.01em;
+    transition: background-color .15s, color .15s;
+  }
+  .seg input:checked + label {
+    background: var(--seg-thumb);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 3px 8px -2px rgba(0,0,0,.12), inset 0 0 0 .5px var(--glass-border);
+  }
+  .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .seg.standalone { margin: 0 0 4px; }
+
+  /* Stepper */
+  .stepper { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .stepper button {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--fill-quiet);
+    color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .stepper button .i { stroke-width: 2.4; width: 18px; height: 18px; }
+  .stepper input {
+    width: 60px !important;
+    text-align: center;
+    font-size: 22px !important;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,
+  .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper .unit-echo { color: var(--muted); font-size: 14px; margin-left: 2px; }
+
+  /* Switch */
+  .switch {
+    position: relative;
+    width: 51px; height: 31px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: var(--hairline-strong);
+    cursor: pointer;
+    transition: background-color .2s;
+  }
+  .switch::before { content: ""; position: absolute; inset: -7px -2px; } /* 45px hit area */
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 27px; height: 27px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.04);
+    transition: transform .2s;
+  }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+  /* =========================================================
+     SCREEN-SPECIFIC
+     ========================================================= */
+
+  /* Welcome */
+  .welcome-wrap {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 64px 20px 28px;
+  }
+  .hero { text-align: center; padding-top: 28px; }
+  .app-icon {
+    width: 88px; height: 88px;
+    margin: 0 auto 22px;
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent-ink);
+    background:
+      linear-gradient(155deg, rgba(255,255,255,.35), rgba(255,255,255,0) 50%),
+      var(--accent);
+    box-shadow:
+      0 0 0 8px var(--accent-soft),
+      0 24px 50px -14px var(--accent-glow),
+      inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .app-icon .i { width: 46px; height: 46px; stroke-width: 2.2; }
+  .hero h1 {
+    margin: 0;
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .hero p { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+  .peek {
+    margin: 30px 8px 0;
+    position: relative;
+  }
+  .peek .mini {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .peek .mini + .mini { margin-top: 8px; transform: scale(.96); opacity: .8; }
+  .peek .mini .check { width: 24px; height: 24px; }
+  .peek .mini .check .i { width: 14px; height: 14px; }
+  .peek .mini .streak { margin-left: auto; }
+  .welcome-actions { margin-top: auto; padding-top: 28px; }
+  .fine {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    margin: 16px 8px 0;
+    line-height: 1.5;
+  }
+
+  /* Habit rows (Today) */
+  .progress-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .ring { width: 56px; height: 56px; position: relative; flex-shrink: 0; }
+  .ring svg { width: 56px; height: 56px; transform: rotate(-90deg); display: block; }
+  .ring .track { stroke: var(--fill-quiet); }
+  .ring .bar {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transition: stroke-dashoffset .35s ease;
+    filter: drop-shadow(0 0 6px var(--accent-glow));
+  }
+  .ring .ring-num {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring .ring-num small { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .progress-card .p-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .progress-card .p-sub { font-size: 13px; color: var(--muted); }
+
+  .habit {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 68px;
+    padding: 12px 14px 12px 12px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+  }
+  .habit:hover { border-color: var(--accent-line); }
+  .check {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--check-ring);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent-ink);
+    transition: background-color .15s, border-color .15s;
+  }
+  .check .i { width: 17px; height: 17px; stroke-width: 3; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .15s; }
+  .habit .h-body { flex: 1; min-width: 0; }
+  .habit .h-title { display: block; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+  .habit .h-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .habit .h-state {
+    display: block;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--accent);
+    margin-top: 3px;
+    height: 0; overflow: hidden; opacity: 0;
+    transition: opacity .15s;
+  }
+  .habit.done {
+    border-color: var(--accent-line);
+    background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+  }
+  .habit.done .check,
+  .mini .check.on { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px -2px var(--accent-glow); }
+  .habit.done .check .i,
+  .mini .check.on .i { opacity: 1; transform: none; }
+  .habit.done .h-title { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--muted); }
+  .habit.done .h-state { height: auto; opacity: 1; }
+  .streak {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 5px 9px 5px 7px;
+    border-radius: 999px;
+    background: var(--streak-soft);
+    color: var(--streak);
+    font-size: 13px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .streak .i { width: 14px; height: 14px; }
+
+  .section-title {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 24px 4px 10px;
+  }
+  .section-title h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+  .section-title span { font-size: 13px; color: var(--muted); }
+
+  /* Notification card */
+  .notif {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    margin-bottom: 8px;
+  }
+  .group .notif { border-radius: 0; margin: 0; background: none; box-shadow: none; border: 0; }
+  .notif .n-body { flex: 1; min-width: 0; }
+  .notif .n-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .notif .n-text { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .notif .n-time { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 2px; }
+
+  /* Tab bar */
+  .tabbar {
+    position: absolute;
+    left: 14px; right: 14px; bottom: 14px;
+    z-index: 12;
+    height: 66px;
+    padding: 6px;
+    border-radius: 26px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    backdrop-filter: blur(30px) saturate(190%);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 18px 40px -16px rgba(0,0,0,.45);
+  }
+  .tabbar button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: .01em;
+    cursor: pointer;
+    min-height: 44px;
+    transition: color .15s, background-color .15s;
+  }
+  .tabbar button:hover { color: var(--ink); }
+  .tabbar button[aria-current="page"] {
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+  .tabbar button[aria-current="page"] .i { stroke-width: 2.3; }
+  .tabbar .i { width: 23px; height: 23px; }
+
+  /* Library */
+  .search {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 14px;
+    background: var(--fill-quiet);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+  }
+  .search:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search .i { width: 18px; height: 18px; }
+  .search input {
+    flex: 1; min-width: 0;
+    border: 0; outline: 0; background: transparent;
+    color: var(--ink); font: inherit; font-size: 16px;
+    min-height: 42px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .chips {
+    display: flex; gap: 8px;
+    overflow-x: auto;
+    margin: 12px -16px 4px;
+    padding: 2px 16px 6px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+  }
+  .chip::after { content: ""; position: absolute; inset: -4px 0; } /* 44px hit area */
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--app-bg);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .tpl .r-title { font-weight: 600; }
+  .tpl { min-height: 64px; }
+  .lib-empty {
+    margin: 4px 4px 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    border: 1px dashed var(--hairline-strong);
+  }
+  .lib-empty b { color: var(--ink); }
+
+  /* Stats */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { padding: 14px 14px 13px; border-radius: 18px; }
+  .stat .value {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 30px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .value .i { width: 22px; height: 22px; color: var(--streak); }
+  .stat .value small { margin-left: -3px; font-size: 18px; font-weight: 600; color: var(--muted); letter-spacing: -0.02em; }
+  .stat .label { font-size: 12.5px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+  .heat-card { padding: 14px 14px 12px; border-radius: 20px; margin-top: 12px; }
+  .heat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .heat-head .hh-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .heat-head .hh-total { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .heat-head .hh-total b { color: var(--ink); font-weight: 700; }
+  .heat-sub { font-size: 12px; color: var(--muted); margin: 1px 0 10px; }
+  .heatmap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+  .heatmap .cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 5px;
+    background: var(--heat-0);
+    border: 1px dashed var(--hairline-strong);
+  }
+  .heatmap .cell.l1 { background: var(--heat-1); border: 0; }
+  .heatmap .cell.l2 { background: var(--heat-2); border: 0; }
+  .heatmap .cell.l3 { background: var(--heat-3); border: 0; }
+  .heatmap .cell.l4 { background: var(--heat-4); border: 0; box-shadow: 0 0 8px -2px var(--accent-glow); }
+  .heat-days {
+    display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px;
+    margin-top: 5px;
+    font-size: 9.5px; font-weight: 600; color: var(--muted); text-align: center;
+  }
+  .heat-days span:last-child { color: var(--accent); }
+  .legend {
+    display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+    font-size: 11px; color: var(--muted); margin-top: 10px;
+  }
+  .legend .cell { width: 11px; height: 11px; aspect-ratio: auto; border-radius: 3px; }
+  .legend .heatmap-like { display: flex; gap: 3px; margin: 0 4px; }
+
+  /* Settings */
+  .account {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .avatar {
+    width: 50px; height: 50px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700;
+    color: #fff;
+    background: linear-gradient(140deg, #7c5cf0, #0f9f8f);
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3);
+    flex-shrink: 0;
+  }
+  .account .a-kicker { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .account .a-email { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; }
+  .row.danger { justify-content: center; color: var(--danger); font-weight: 600; font-size: 15.5px; }
+
+  /* PWA */
+  .homescreen {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    padding: 18px 22px;
+    border-radius: 22px;
+    margin-bottom: 18px;
+  }
+  .homescreen .app {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    background: var(--fill-quiet);
+    border: 1px solid var(--glass-border);
+  }
+  .homescreen .app.tally {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent-ink);
+    border: 0;
+    background: linear-gradient(155deg, rgba(255,255,255,.32), rgba(255,255,255,0) 50%), var(--accent);
+    box-shadow: 0 0 0 3px var(--app-bg), 0 0 0 5px var(--accent-line), 0 10px 20px -8px var(--accent-glow);
+  }
+  .homescreen .app.tally .i { width: 30px; height: 30px; stroke-width: 2.2; }
+  .steps { padding: 6px 0; border-radius: 20px; }
+  .step { display: flex; gap: 14px; padding: 12px 16px; position: relative; }
+  .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 30px; top: 46px; bottom: -10px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(var(--accent-line), var(--hairline));
+  }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-line);
+    font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+    position: relative; z-index: 1;
+  }
+  .step h3 { margin: 4px 0 3px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+  .step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+  .glyph {
+    display: inline-flex; vertical-align: -3px;
+    width: 20px; height: 20px; align-items: center; justify-content: center;
+    border-radius: 6px; background: var(--fill-quiet); color: var(--accent);
+    margin: 0 1px;
+  }
+  .glyph .i { width: 14px; height: 14px; stroke-width: 2.2; }
+
+  /* Notifications */
+  .end-note {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 22px 0 0;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .end-note::before, .end-note::after { content: ""; flex: 1; height: .5px; background: var(--hairline); }
+
+  /* Calendar */
+  .cal-row { min-height: 70px; }
+  .status-ok {
+    display: inline-flex; align-items: center; gap: 3px;
+    color: var(--accent); font-weight: 600;
+  }
+  .status-ok .i { width: 13px; height: 13px; stroke-width: 3; }
+  .written .row { min-height: 48px; font-size: 14px; color: var(--ink-soft); align-items: flex-start; }
+  .written .row .i { width: 18px; height: 18px; color: var(--accent); stroke-width: 2.4; margin-top: 1px; }
+  .written code {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    font-size: 12.5px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SVG ICON SPRITE ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-tally" viewBox="0 0 24 24"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M3.5 16.5 20.5 7.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5.5L8.5 12l6.5 6.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5v-5.5a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2.5c.6 3.2 5.5 5.6 5.5 11a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6.1 1.7.9 2.9 2.3 3.5-.2-3.4.2-6.1 1.6-8.9z"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 4.9-5"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5.5 19.5v-7M12 19.5V5M18.5 19.5v-10"/></symbol>
+    <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.8c1.3-3.5 4-5.3 7-5.3s5.7 1.8 7 5.3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4M7 10.5H6v9.5h12v-9.5h-1"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4.5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3M15 8l4 4-4 4M19 12H10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <!-- template glyphs -->
+    <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3.2s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9.2 14.5a2.8 2.8 0 0 0 2.8 2.8"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 7.5v9M17.5 7.5v9M3.5 10v4M20.5 10v4M6.5 12h11"/></symbol>
+    <symbol id="i-outside" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+    <symbol id="i-stretch" viewBox="0 0 24 24"><circle cx="12" cy="4.8" r="1.9"/><path d="M5 9.5l7 1.5 7-1.5M12 11v4.5l-3.5 5M12 15.5l3.5 5"/></symbol>
+    <symbol id="i-sleep" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/><path d="M15 4h3l-3 3.5h3"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><rect x="3.2" y="8.5" width="17.6" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.2 9.2l5.6 5.6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3.5 5.5H9a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5h-6z"/><path d="M20.5 5.5H15a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5h6z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.3c0 1.3 2.5 2.7 5.5 2.7s5.5-1.4 5.5-2.7v-4.3M21.5 9.5v5"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5.5l10.5-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></symbol>
+    <symbol id="i-lotus" viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="2"/><path d="M12 9v5M7 12.5l5 1.5 5-1.5M4.5 19.5c2.2-1.4 4.7-2 7.5-2s5.3.6 7.5 2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2 14.8 5 4 15.8z"/><path d="M13.5 6.3l4.2 4.2"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+
+  <header class="top panel">
+    <div class="brand">
+      <span class="mark"><svg class="i"><use href="#i-tally"/></svg></span>
+      <span>Tally <small>— Night Glass</small></span>
+    </div>
+    <nav class="scene-nav" id="sceneNav" aria-label="Screens"></nav>
+    <button class="theme-toggle" id="themeToggle" type="button">
+      <svg class="i" id="themeIcon"><use href="#i-sun"/></svg>
+      <span id="themeLabel">Light</span>
+    </button>
+  </header>
+
+  <main class="stage">
+    <div class="phone">
+      <div class="phone-screen" id="phoneScreen">
+        <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+
+        <div class="status-bar" aria-hidden="true">
+          <span class="num">8:12</span>
+          <span class="island"></span>
+          <span class="sys">
+            LTE
+            <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18.2" height="8" rx="2" fill="currentColor"/><path d="M24 4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
+            <span class="num">94%</span>
+          </span>
+        </div>
+
+        <!-- =============== 1. WELCOME =============== -->
+        <section class="screen" data-screen="welcome" aria-label="Welcome">
+          <div class="scroller">
+            <div class="welcome-wrap">
+              <div class="hero">
+                <div class="app-icon" aria-hidden="true"><svg class="i"><use href="#i-tally"/></svg></div>
+                <h1>Tally</h1>
+                <p>Small habits, counted every day.</p>
+              </div>
+
+              <div class="peek" aria-hidden="true">
+                <div class="mini glass">
+                  <span class="check on"><svg class="i"><use href="#i-check"/></svg></span>
+                  Drink water
+                  <span class="streak"><svg class="i i-fill"><use href="#i-flame"/></svg>12</span>
+                </div>
+                <div class="mini glass">
+                  <span class="check"><svg class="i"><use href="#i-check"/></svg></span>
+                  Read 10 pages
+                  <span class="streak"><svg class="i i-fill"><use href="#i-flame"/></svg>21</span>
+                </div>
+              </div>
+
+              <div class="welcome-actions stack">
+                <button class="btn btn-primary" type="button" data-go="signup">Create an account</button>
+                <button class="btn btn-glass" type="button" data-go="signin">I already have an account</button>
+                <p class="fine">Your data stays with you — sync across devices with your account.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== 2. SIGN UP =============== -->
+        <section class="screen" data-screen="signup" aria-label="Create account">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"><button class="nav-btn" type="button" data-go="welcome"><svg class="i"><use href="#i-chev-l"/></svg>Back</button></div>
+              <div class="nav-title">Create account</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Create your account</h1>
+              <p class="sub">We use your email to sync habits across devices.</p>
+            </div>
+            <div class="content">
+              <div class="group glass">
+                <div class="frow">
+                  <label for="su-email">Email</label>
+                  <input id="su-email" type="email" autocomplete="email" value="you@example.com" />
+                </div>
+                <div class="frow">
+                  <label for="su-pass">Password</label>
+                  <input id="su-pass" type="password" autocomplete="new-password" value="••••••••" />
+                </div>
+              </div>
+              <p class="group-foot">At least 8 characters. You can change it any time in Settings.</p>
+              <div class="stack" style="margin-top:22px">
+                <button class="btn btn-primary" type="button" data-go="library">Create account</button>
+                <button class="btn btn-glass" type="button" data-go="signin">Sign in instead</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== 3. SIGN IN =============== -->
+        <section class="screen" data-screen="signin" aria-label="Sign in">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"><button class="nav-btn" type="button" data-go="welcome"><svg class="i"><use href="#i-chev-l"/></svg>Back</button></div>
+              <div class="nav-title">Sign in</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Welcome back</h1>
+              <p class="sub">Pick up where you left off.</p>
+            </div>
+            <div class="content">
+              <div class="group glass">
+                <div class="frow">
+                  <label for="si-email">Email</label>
+                  <input id="si-email" type="email" autocomplete="email" value="you@example.com" />
+                </div>
+                <div class="frow">
+                  <label for="si-pass">Password</label>
+                  <input id="si-pass" type="password" autocomplete="current-password" value="••••••••" />
+                </div>
+              </div>
+              <div class="stack" style="margin-top:22px">
+                <button class="btn btn-primary" type="button" data-go="today">Sign in</button>
+                <button class="btn btn-plain" type="button" data-go="signup">New here? Create an account</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== 4. LIBRARY =============== -->
+        <section class="screen has-tabs" data-screen="library" aria-label="Habit library">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"><button class="nav-btn" type="button" data-go="today" aria-label="Back to Today"><svg class="i"><use href="#i-chev-l"/></svg>Today</button></div>
+              <div class="nav-title">Habit library</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Pick a starting point</h1>
+              <p class="sub">Start from a template, or build your own.</p>
+            </div>
+            <div class="content">
+              <label class="search">
+                <svg class="i"><use href="#i-search"/></svg>
+                <span class="sr-only">Search habits</span>
+                <input id="libSearch" type="search" placeholder="Search habits…" autocomplete="off" />
+              </label>
+              <div class="chips" role="group" aria-label="Filter by category">
+                <button class="chip" type="button" aria-pressed="true" data-cat="All">All</button>
+                <button class="chip" type="button" aria-pressed="false" data-cat="Health">Health</button>
+                <button class="chip" type="button" aria-pressed="false" data-cat="Focus">Focus</button>
+                <button class="chip" type="button" aria-pressed="false" data-cat="Mind">Mind</button>
+                <button class="chip" type="button" aria-pressed="false" data-cat="Learning">Learning</button>
+              </div>
+
+              <p class="lib-empty" id="libEmpty" hidden>No templates match that. <b>Build a custom habit</b> below — you can name it anything.</p>
+
+              <div class="group glass iconed" id="libList">
+                <button class="row tpl" type="button" data-go="form" data-name="Drink water" data-cat="Health"><span class="tile lg t-teal"><svg class="i"><use href="#i-water"/></svg></span><span class="grow"><span class="r-title" style="display:block">Drink water</span><span class="r-sub" style="display:block">8 cups a day. Count after each one.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Workout" data-cat="Health"><span class="tile lg t-teal"><svg class="i"><use href="#i-dumbbell"/></svg></span><span class="grow"><span class="r-title" style="display:block">Workout</span><span class="r-sub" style="display:block">Did you work out today? One tap says yes.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Get outside" data-cat="Health"><span class="tile lg t-teal"><svg class="i"><use href="#i-outside"/></svg></span><span class="grow"><span class="r-title" style="display:block">Get outside</span><span class="r-sub" style="display:block">10 minutes of daylight. Walk, sit, breathe.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Stretch" data-cat="Health"><span class="tile lg t-teal"><svg class="i"><use href="#i-stretch"/></svg></span><span class="grow"><span class="r-title" style="display:block">Stretch</span><span class="r-sub" style="display:block">5 minutes anywhere. Floor, desk, bed.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Sleep by 11pm" data-cat="Health"><span class="tile lg t-teal"><svg class="i"><use href="#i-sleep"/></svg></span><span class="grow"><span class="r-title" style="display:block">Sleep by 11pm</span><span class="r-sub" style="display:block">Lights out by your target time. Tap when you do.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Take medication" data-cat="Health"><span class="tile lg t-teal"><svg class="i"><use href="#i-pill"/></svg></span><span class="grow"><span class="r-title" style="display:block">Take medication</span><span class="r-sub" style="display:block">Daily meds, as prescribed. One tap confirms the dose.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Read 10 pages" data-cat="Learning"><span class="tile lg t-blue"><svg class="i"><use href="#i-book"/></svg></span><span class="grow"><span class="r-title" style="display:block">Read 10 pages</span><span class="r-sub" style="display:block">Keep a book going. Pages, not minutes.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Study" data-cat="Focus"><span class="tile lg t-amber"><svg class="i"><use href="#i-cap"/></svg></span><span class="grow"><span class="r-title" style="display:block">Study</span><span class="r-sub" style="display:block">30 minutes of focused study. Phone face-down.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Learn something new" data-cat="Learning"><span class="tile lg t-blue"><svg class="i"><use href="#i-bulb"/></svg></span><span class="grow"><span class="r-title" style="display:block">Learn something new</span><span class="r-sub" style="display:block">One thing a day. A word, a fact, a how-to.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Practice" data-cat="Focus"><span class="tile lg t-amber"><svg class="i"><use href="#i-note"/></svg></span><span class="grow"><span class="r-title" style="display:block">Practice</span><span class="r-sub" style="display:block">An instrument, a language, a sport — the thing you want to get good at.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Meditate 5 minutes" data-cat="Mind"><span class="tile lg t-violet"><svg class="i"><use href="#i-lotus"/></svg></span><span class="grow"><span class="r-title" style="display:block">Meditate 5 minutes</span><span class="r-sub" style="display:block">Short, daily, before 9am.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Gratitude" data-cat="Mind"><span class="tile lg t-violet"><svg class="i"><use href="#i-heart"/></svg></span><span class="grow"><span class="r-title" style="display:block">Gratitude</span><span class="r-sub" style="display:block">Three things you're thankful for. Can be tiny.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="Journal one line" data-cat="Mind"><span class="tile lg t-violet"><svg class="i"><use href="#i-pen"/></svg></span><span class="grow"><span class="r-title" style="display:block">Journal one line</span><span class="r-sub" style="display:block">A single sentence counts.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+                <button class="row tpl" type="button" data-go="form" data-name="" data-cat="custom"><span class="tile lg t-accent"><svg class="i"><use href="#i-plus"/></svg></span><span class="grow"><span class="r-title" style="display:block">Build a custom habit</span><span class="r-sub" style="display:block">Start from scratch with your own name, goal, and schedule.</span></span><svg class="i chev"><use href="#i-chev-r"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar" aria-label="Tabs">
+            <button type="button" data-go="today"><svg class="i"><use href="#i-today"/></svg>Today</button>
+            <button type="button" aria-current="page"><svg class="i"><use href="#i-library"/></svg>Library</button>
+            <button type="button" data-go="dashboard"><svg class="i"><use href="#i-stats"/></svg>Stats</button>
+            <button type="button" data-go="settings"><svg class="i"><use href="#i-me"/></svg>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 5. HABIT FORM =============== -->
+        <section class="screen" data-screen="form" aria-label="New habit">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"><button class="nav-btn" type="button" data-go="library"><svg class="i"><use href="#i-chev-l"/></svg>Library</button></div>
+              <div class="nav-title">New habit</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Outline your habit</h1>
+              <p class="sub">You can change any of this later.</p>
+            </div>
+            <div class="content">
+              <p class="group-head">Habit</p>
+              <div class="group glass">
+                <div class="frow">
+                  <label for="habitName">Name</label>
+                  <input id="habitName" type="text" value="Drink water" placeholder="e.g. Walk after lunch" />
+                </div>
+                <div class="frow">
+                  <label for="habitWhy">Why does this matter to you?</label>
+                  <textarea id="habitWhy" rows="2">Feel less sluggish by lunch.</textarea>
+                </div>
+              </div>
+
+              <p class="group-head">Goal</p>
+              <div class="group glass">
+                <div class="frow">
+                  <label for="habitTarget">Target</label>
+                  <div class="stepper">
+                    <button type="button" data-step="-1" aria-label="Decrease target"><svg class="i"><use href="#i-minus"/></svg></button>
+                    <input id="habitTarget" type="number" min="1" value="8" inputmode="numeric" />
+                    <button type="button" data-step="1" aria-label="Increase target"><svg class="i"><use href="#i-plus"/></svg></button>
+                    <span class="unit-echo" id="unitEcho">cups a day</span>
+                  </div>
+                </div>
+                <div class="frow" role="radiogroup" aria-labelledby="unitLbl">
+                  <span class="flabel" id="unitLbl">Unit</span>
+                  <div class="seg">
+                    <input type="radio" name="unit" id="u1" value="cups" checked /><label for="u1">cups</label>
+                    <input type="radio" name="unit" id="u2" value="minutes" /><label for="u2">minutes</label>
+                    <input type="radio" name="unit" id="u3" value="pages" /><label for="u3">pages</label>
+                    <input type="radio" name="unit" id="u4" value="count" /><label for="u4">count</label>
+                  </div>
+                </div>
+              </div>
+
+              <p class="group-head">Schedule</p>
+              <div class="group glass">
+                <div class="frow" role="radiogroup" aria-labelledby="oftenLbl">
+                  <span class="flabel" id="oftenLbl">How often?</span>
+                  <div class="seg">
+                    <input type="radio" name="often" id="o1" checked /><label for="o1">Every day</label>
+                    <input type="radio" name="often" id="o2" /><label for="o2">Weekdays only</label>
+                    <input type="radio" name="often" id="o3" /><label for="o3">Specific days…</label>
+                  </div>
+                </div>
+                <div class="frow inline">
+                  <label for="habitTime">Remind me at</label>
+                  <input id="habitTime" type="time" value="10:00" />
+                </div>
+              </div>
+
+              <div class="stack" style="margin-top:24px">
+                <button class="btn btn-primary" type="button" data-go="today">Save habit</button>
+                <button class="btn btn-plain" type="button" data-go="library">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== 6. TODAY =============== -->
+        <section class="screen has-tabs" data-screen="today" aria-label="Today">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"></div>
+              <div class="nav-title">Today</div>
+              <div class="right">
+                <button class="nav-btn round icon-only add" type="button" data-go="library" aria-label="Add habit" title="Add habit"><svg class="i"><use href="#i-plus"/></svg></button>
+                <button class="nav-btn round icon-only" type="button" data-go="notifications" aria-label="Notifications, 1 new">
+                  <svg class="i"><use href="#i-bell"/></svg><span class="dot" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+            <div class="lt">
+              <p class="eyebrow">Tuesday · October 7</p>
+              <h1>Good morning, Kyle</h1>
+            </div>
+            <div class="content">
+              <div class="progress-card glass" aria-live="polite">
+                <div class="ring" aria-hidden="true">
+                  <svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="24" fill="none" stroke-width="6"/><circle class="bar" id="ringBar" cx="30" cy="30" r="24" fill="none" stroke-width="6" stroke-dasharray="150.8" stroke-dashoffset="113.1"/></svg>
+                  <span class="ring-num"><span id="ringNum">1</span><small>/4</small></span>
+                </div>
+                <div>
+                  <div class="p-title" id="progTitle">1 of 4 done</div>
+                  <div class="p-sub" id="progSub">3 habits left today. Tap a row to log it.</div>
+                </div>
+              </div>
+
+              <button class="habit glass done" type="button" data-toggle aria-pressed="true">
+                <span class="check" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+                <span class="h-body">
+                  <span class="h-title">Drink water</span>
+                  <span class="h-sub">6 of 8 cups</span>
+                  <span class="h-state">Done</span>
+                </span>
+                <span class="streak" aria-label="12 day streak"><svg class="i i-fill" aria-hidden="true"><use href="#i-flame"/></svg>12</span>
+              </button>
+              <button class="habit glass" type="button" data-toggle aria-pressed="false">
+                <span class="check" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+                <span class="h-body">
+                  <span class="h-title">Move 20 minutes</span>
+                  <span class="h-sub">Walk, run, lift</span>
+                  <span class="h-state">Done</span>
+                </span>
+                <span class="streak" aria-label="4 day streak"><svg class="i i-fill" aria-hidden="true"><use href="#i-flame"/></svg>4</span>
+              </button>
+              <button class="habit glass" type="button" data-toggle aria-pressed="false">
+                <span class="check" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+                <span class="h-body">
+                  <span class="h-title">Read 10 pages</span>
+                  <span class="h-sub">Before bed</span>
+                  <span class="h-state">Done</span>
+                </span>
+                <span class="streak" aria-label="21 day streak"><svg class="i i-fill" aria-hidden="true"><use href="#i-flame"/></svg>21</span>
+              </button>
+              <button class="habit glass" type="button" data-toggle aria-pressed="false">
+                <span class="check" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+                <span class="h-body">
+                  <span class="h-title">Meditate 5 minutes</span>
+                  <span class="h-sub">Any time before 9am</span>
+                  <span class="h-state">Done</span>
+                </span>
+                <span class="streak" aria-label="2 day streak"><svg class="i i-fill" aria-hidden="true"><use href="#i-flame"/></svg>2</span>
+              </button>
+
+              <div class="section-title"><h2>Reminders today</h2><span>1 upcoming</span></div>
+              <div class="notif glass">
+                <span class="tile t-accent"><svg class="i"><use href="#i-tally"/></svg></span>
+                <div class="n-body">
+                  <div class="n-title">Time to drink water</div>
+                  <div class="n-text">Tap to log a cup. 2 more to hit today's target.</div>
+                </div>
+                <div class="n-time">10:00</div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar" aria-label="Tabs">
+            <button type="button" aria-current="page"><svg class="i"><use href="#i-today"/></svg>Today</button>
+            <button type="button" data-go="library"><svg class="i"><use href="#i-library"/></svg>Library</button>
+            <button type="button" data-go="dashboard"><svg class="i"><use href="#i-stats"/></svg>Stats</button>
+            <button type="button" data-go="settings"><svg class="i"><use href="#i-me"/></svg>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 7. STATS =============== -->
+        <section class="screen has-tabs" data-screen="dashboard" aria-label="Your month">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"></div>
+              <div class="nav-title">Your month</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Your month</h1>
+              <p class="sub">Honest counts, no gamification.</p>
+            </div>
+            <div class="content">
+              <div class="stat-grid">
+                <div class="stat glass">
+                  <div class="value"><svg class="i i-fill" aria-hidden="true"><use href="#i-flame"/></svg>21</div>
+                  <div class="label">Longest streak</div>
+                </div>
+                <div class="stat glass">
+                  <div class="value">84<small>%</small></div>
+                  <div class="label">Last 14 days</div>
+                </div>
+                <div class="stat glass">
+                  <div class="value">4</div>
+                  <div class="label">Active habits</div>
+                </div>
+                <div class="stat glass">
+                  <div class="value">126</div>
+                  <div class="label">Entries logged</div>
+                </div>
+              </div>
+
+              <div class="heat-card glass">
+                <div class="heat-head"><span class="hh-title">Read 10 pages</span><span class="hh-total"><b>14</b> of 14 days logged</span></div>
+                <div class="heat-sub">Last 14 days · darker means closer to target</div>
+                <div class="heatmap" role="img" aria-label="Read 10 pages, last 14 days: logged every day, at full target on 7 days.">
+                  <div class="cell l4"></div><div class="cell l3"></div><div class="cell l4"></div>
+                  <div class="cell l2"></div><div class="cell l4"></div><div class="cell l4"></div>
+                  <div class="cell l1"></div><div class="cell l3"></div><div class="cell l4"></div>
+                  <div class="cell l4"></div><div class="cell l2"></div><div class="cell l4"></div>
+                  <div class="cell l4"></div><div class="cell l3"></div>
+                </div>
+                <div class="heat-days" aria-hidden="true"><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>M</span><span>T</span></div>
+              </div>
+
+              <div class="heat-card glass">
+                <div class="heat-head"><span class="hh-title">Drink water</span><span class="hh-total"><b>13</b> of 14 days logged</span></div>
+                <div class="heat-sub">Last 14 days · dashed square means no entry</div>
+                <div class="heatmap" role="img" aria-label="Drink water, last 14 days: logged 13 of 14 days, missed one day, at full target on 5 days.">
+                  <div class="cell l3"></div><div class="cell l4"></div><div class="cell l2"></div>
+                  <div class="cell l4"></div><div class="cell l3"></div><div class="cell"></div>
+                  <div class="cell l3"></div><div class="cell l4"></div><div class="cell l4"></div>
+                  <div class="cell l2"></div><div class="cell l3"></div><div class="cell l4"></div>
+                  <div class="cell l4"></div><div class="cell l3"></div>
+                </div>
+                <div class="heat-days" aria-hidden="true"><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>M</span><span>T</span></div>
+                <div class="legend" aria-hidden="true">None<span class="heatmap-like"><span class="cell" style="background:var(--heat-0);border:1px dashed var(--hairline-strong)"></span><span class="cell" style="background:var(--heat-1)"></span><span class="cell" style="background:var(--heat-2)"></span><span class="cell" style="background:var(--heat-3)"></span><span class="cell" style="background:var(--heat-4)"></span></span>Target</div>
+              </div>
+
+              <div class="section-title"><h2>Streak milestones</h2></div>
+              <div class="notif glass">
+                <span class="tile t-amber"><svg class="i i-fill"><use href="#i-flame"/></svg></span>
+                <div class="n-body">
+                  <div class="n-title">21 days of reading</div>
+                  <div class="n-text">New personal best. Nice work.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar" aria-label="Tabs">
+            <button type="button" data-go="today"><svg class="i"><use href="#i-today"/></svg>Today</button>
+            <button type="button" data-go="library"><svg class="i"><use href="#i-library"/></svg>Library</button>
+            <button type="button" aria-current="page"><svg class="i"><use href="#i-stats"/></svg>Stats</button>
+            <button type="button" data-go="settings"><svg class="i"><use href="#i-me"/></svg>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 8. SETTINGS =============== -->
+        <section class="screen has-tabs" data-screen="settings" aria-label="Settings">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"></div>
+              <div class="nav-title">Settings</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Settings</h1>
+            </div>
+            <div class="content">
+              <div class="account glass">
+                <span class="avatar" aria-hidden="true">K</span>
+                <div class="grow" style="min-width:0">
+                  <div class="a-kicker">Signed in as</div>
+                  <div class="a-email">you@example.com</div>
+                </div>
+              </div>
+
+              <p class="group-head">Notifications</p>
+              <div class="group glass iconed">
+                <div class="row">
+                  <span class="tile t-rose"><svg class="i"><use href="#i-bell"/></svg></span>
+                  <div class="grow">
+                    <div class="r-title" id="lblDaily">Daily reminders</div>
+                    <div class="r-sub">Push at each habit's scheduled time.</div>
+                  </div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="lblDaily"></button>
+                </div>
+                <div class="row">
+                  <span class="tile t-amber"><svg class="i i-fill"><use href="#i-flame"/></svg></span>
+                  <div class="grow">
+                    <div class="r-title" id="lblStreak">Streak milestones</div>
+                    <div class="r-sub">Push when you hit 7, 21, 50, 100 days.</div>
+                  </div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="lblStreak"></button>
+                </div>
+                <button class="row" type="button" data-go="notifications">
+                  <span class="tile t-indigo"><svg class="i"><use href="#i-today"/></svg></span>
+                  <span class="grow r-title">Open notifications</span>
+                  <svg class="i chev"><use href="#i-chev-r"/></svg>
+                </button>
+              </div>
+
+              <p class="group-head">On your phone</p>
+              <div class="group glass iconed">
+                <button class="row" type="button" data-go="pwa">
+                  <span class="tile t-teal"><svg class="i"><use href="#i-phone"/></svg></span>
+                  <span class="grow r-title">Add Tally to home screen</span>
+                  <svg class="i chev"><use href="#i-chev-r"/></svg>
+                </button>
+              </div>
+
+              <p class="group-head">Calendars</p>
+              <div class="group glass iconed">
+                <button class="row" type="button" data-go="calendar">
+                  <span class="tile t-blue"><svg class="i"><use href="#i-cal"/></svg></span>
+                  <span class="grow r-title">Connect Outlook, Google, Apple</span>
+                  <span class="value num">1</span>
+                  <svg class="i chev"><use href="#i-chev-r"/></svg>
+                </button>
+              </div>
+
+              <p class="group-head">Account</p>
+              <div class="group glass">
+                <button class="row danger" type="button" data-go="welcome"><svg class="i" aria-hidden="true" style="width:19px;height:19px"><use href="#i-exit"/></svg>Sign out</button>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar" aria-label="Tabs">
+            <button type="button" data-go="today"><svg class="i"><use href="#i-today"/></svg>Today</button>
+            <button type="button" data-go="library"><svg class="i"><use href="#i-library"/></svg>Library</button>
+            <button type="button" data-go="dashboard"><svg class="i"><use href="#i-stats"/></svg>Stats</button>
+            <button type="button" aria-current="page"><svg class="i"><use href="#i-me"/></svg>Me</button>
+          </nav>
+        </section>
+
+        <!-- =============== 9. PWA =============== -->
+        <section class="screen" data-screen="pwa" aria-label="Add to home screen">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"><button class="nav-btn" type="button" data-go="settings"><svg class="i"><use href="#i-chev-l"/></svg>Settings</button></div>
+              <div class="nav-title">Add to home screen</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1 class="long">One tap, right from your home screen</h1>
+              <p class="sub">Tally works offline and launches like a native app once installed.</p>
+            </div>
+            <div class="content">
+              <div class="homescreen glass" aria-hidden="true">
+                <span class="app"></span><span class="app"></span><span class="app tally"><svg class="i"><use href="#i-tally"/></svg></span><span class="app"></span>
+              </div>
+
+              <ol class="steps glass" style="list-style:none;margin:0 0 22px">
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">1</span>
+                  <div><h3>Open Tally in Safari (iOS) or Chrome (Android)</h3><p>If you're already here, you're set.</p></div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">2</span>
+                  <div><h3>Tap the Share button</h3><p>iOS: the square-with-arrow <span class="glyph" aria-hidden="true"><svg class="i"><use href="#i-share"/></svg></span> in the bottom bar. Android: the three-dot menu, top right.</p></div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">3</span>
+                  <div><h3>Choose "Add to Home Screen"</h3><p>Rename it if you want. "Tally" is fine too.</p></div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">4</span>
+                  <div><h3>Open the icon like any other app</h3><p>No address bar, no browser tabs. Just today's habits.</p></div>
+                </li>
+              </ol>
+
+              <button class="btn btn-primary" type="button" data-go="today">Done — back to today</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== 10. NOTIFICATIONS =============== -->
+        <section class="screen" data-screen="notifications" aria-label="Notifications">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"><button class="nav-btn" type="button" data-go="settings"><svg class="i"><use href="#i-chev-l"/></svg>Settings</button></div>
+              <div class="nav-title">Notifications</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Recent</h1>
+              <p class="sub">Reminders and streak nudges from the last 7 days.</p>
+            </div>
+            <div class="content">
+              <div class="seg standalone" role="radiogroup" aria-label="Show">
+                <input type="radio" name="nfilter" id="nf1" value="all" checked /><label for="nf1">All</label>
+                <input type="radio" name="nfilter" id="nf2" value="reminder" /><label for="nf2">Reminders</label>
+                <input type="radio" name="nfilter" id="nf3" value="streak" /><label for="nf3">Streaks</label>
+              </div>
+
+              <p class="group-head" style="margin-top:20px">Today</p>
+              <div class="group glass iconed notif-group">
+                <div class="row notif" data-kind="streak">
+                  <span class="tile t-amber"><svg class="i i-fill"><use href="#i-flame"/></svg></span>
+                  <div class="n-body"><div class="n-title">21-day reading streak</div><div class="n-text">New personal best.</div></div>
+                  <div class="n-time">Today</div>
+                </div>
+                <div class="row notif" data-kind="reminder">
+                  <span class="tile t-accent"><svg class="i"><use href="#i-tally"/></svg></span>
+                  <div class="n-body"><div class="n-title">Time to drink water</div><div class="n-text">Tap to log a cup.</div></div>
+                  <div class="n-time">10:00</div>
+                </div>
+              </div>
+
+              <p class="group-head">Earlier</p>
+              <div class="group glass iconed notif-group">
+                <div class="row notif" data-kind="reminder">
+                  <span class="tile t-accent"><svg class="i"><use href="#i-tally"/></svg></span>
+                  <div class="n-body"><div class="n-title">Don't break the chain</div><div class="n-text">You still have 1 habit left today.</div></div>
+                  <div class="n-time">Yest.</div>
+                </div>
+                <div class="row notif" data-kind="streak">
+                  <span class="tile t-amber"><svg class="i i-fill"><use href="#i-flame"/></svg></span>
+                  <div class="n-body"><div class="n-title">7 days of movement</div><div class="n-text">A week in. First milestone.</div></div>
+                  <div class="n-time">Mon</div>
+                </div>
+              </div>
+
+              <p class="end-note">That's everything from the last 7 days</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== 11. CALENDAR =============== -->
+        <section class="screen" data-screen="calendar" aria-label="Calendars">
+          <div class="scroller">
+            <div class="nav">
+              <div class="left"><button class="nav-btn" type="button" data-go="settings"><svg class="i"><use href="#i-chev-l"/></svg>Settings</button></div>
+              <div class="nav-title">Calendars</div>
+              <div class="right"></div>
+            </div>
+            <div class="lt">
+              <h1>Connect your calendar</h1>
+              <p class="sub">Reminders land in the same place you already look.</p>
+            </div>
+            <div class="content">
+              <div class="group glass iconed">
+                <div class="row cal-row" data-connected="true">
+                  <span class="tile t-blue"><svg class="i"><use href="#i-cal"/></svg></span>
+                  <div class="grow">
+                    <div class="r-title">Outlook</div>
+                    <div class="r-sub cal-meta">you@example.com<br><span class="status-ok"><svg class="i"><use href="#i-check"/></svg>Connected</span></div>
+                  </div>
+                  <button class="btn btn-sm btn-tinted" type="button" data-cal>Disconnect</button>
+                </div>
+                <div class="row cal-row" data-connected="false">
+                  <span class="tile t-green"><svg class="i"><use href="#i-cal"/></svg></span>
+                  <div class="grow">
+                    <div class="r-title">Google Calendar</div>
+                    <div class="r-sub cal-meta">Not connected</div>
+                  </div>
+                  <button class="btn btn-sm btn-primary" type="button" data-cal>Connect</button>
+                </div>
+                <div class="row cal-row" data-connected="false">
+                  <span class="tile t-slate"><svg class="i"><use href="#i-cal"/></svg></span>
+                  <div class="grow">
+                    <div class="r-title">Apple Calendar</div>
+                    <div class="r-sub cal-meta">Not connected</div>
+                  </div>
+                  <button class="btn btn-sm btn-primary" type="button" data-cal>Connect</button>
+                </div>
+              </div>
+
+              <p class="group-head">What gets written</p>
+              <div class="group glass written">
+                <div class="row"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>A recurring event per habit at its reminder time</span></div>
+                <div class="row"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Marked as <code>free</code> so it never blocks your calendar</span></div>
+                <div class="row"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Removed when you archive the habit</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /phone-screen -->
+    </div><!-- /phone -->
+  </main>
+
+  <aside class="notes panel" id="notes" aria-live="polite"></aside>
+
+</div><!-- /shell -->
+
+<script>
+(function () {
+  // ---------- Design notes per screen ----------
+  var NOTES = {
+    welcome: {
+      title: "Welcome / landing",
+      body: [
+        "The only screen with no chrome: the ambient aurora does the talking, and the app icon floats on a soft accent halo so the first impression is calm rather than salesy.",
+        "A decorative two-row preview shows what Tally actually is (one tap per habit, a streak number) before asking for anything. The primary action is solid and luminous; the secondary is frosted glass, so hierarchy reads without a second accent color."
+      ]
+    },
+    signin: {
+      title: "Sign in",
+      body: [
+        "Fields sit in one iOS-style grouped inset card instead of separate boxes, which halves the visual noise on a small screen. On focus the whole row gets a 2px accent ring, so focus is obvious even on translucent glass.",
+        "The large title collapses into a compact frosted nav bar as soon as content scrolls (for example when the keyboard pushes it up). “New here?” is a plain accent button, still a full 52px target."
+      ]
+    },
+    signup: {
+      title: "Sign up",
+      body: [
+        "Same grouped-card pattern as sign in, with a one-line footnote under the group (iOS footer style) that carries password guidance instead of an error wall.",
+        "Inputs use 16px text so iOS Safari never zooms on focus — a small detail that makes the installed PWA feel native. “Sign in instead” is a frosted secondary button rather than a link, to keep the tap target generous."
+      ]
+    },
+    library: {
+      title: "Habit library",
+      body: [
+        "Templates are one frosted list with solid icon tiles: a hue per category (health teal, learning blue, focus amber, mind violet) adds scanning texture, but the name always carries the meaning.",
+        "Search and chips really filter in this demo. When nothing matches, a friendly dashed note points to “Build a custom habit”, which is always pinned last — and tapping any template pre-fills the form with its name."
+      ]
+    },
+    form: {
+      title: "Habit form (outline)",
+      body: [
+        "Dropdowns become segmented controls, so unit and cadence are visible at a glance and set with one tap instead of a picker wheel. The target is a 44px stepper around a real number field that echoes the chosen unit.",
+        "Fields are grouped into inset sections (Habit, Goal, Schedule) that mirror iOS Settings, so it reads as a native sheet rather than a web form. Each segment is a real radio input, so keyboard and screen readers work for free."
+      ]
+    },
+    today: {
+      title: "Today",
+      body: [
+        "The signature screen. A large greeting collapses into a compact frosted “Today” bar on scroll, and a progress ring summarises the day as plain numbers (1 of 4 done) — a count, never points.",
+        "Each whole row is one button: the circle fills and shows a checkmark, the title strikes through, a small “Done” label appears and <code>aria-pressed</code> flips, so done is never signalled by colour alone. Adding a habit lives in the nav bar as a luminous “+” beside the bell (no FAB covering the last row), and the tab bar floats as a blurred capsule so the list stays visible underneath."
+      ]
+    },
+    dashboard: {
+      title: "Your month",
+      body: [
+        "Big tabular numerals on frosted tiles; the only ornament is the streak flame, which stays a single counter.",
+        "Heatmaps sit in glass cards with day initials, a None→Target legend and a plain-text total (“13 of 14 days logged”). Missed days get a dashed outline rather than just a paler fill, so the data reads without relying on colour."
+      ]
+    },
+    settings: {
+      title: "Settings",
+      body: [
+        "A textbook grouped inset list: solid icon tiles, hairline separators inset past the icon, chevrons for navigation and iOS switches for preferences. The account sits in its own glass card at the top.",
+        "Switches are real <code>role=\"switch\"</code> buttons whose knob changes position, so state is shape as well as colour. Sign out lives alone in its own group in the danger colour, with no confirmation wall."
+      ]
+    },
+    pwa: {
+      title: "Add to home screen",
+      body: [
+        "A tiny home-screen illustration sets the expectation of where Tally ends up, with its icon ringed in the accent.",
+        "The steps are a connected vertical timeline in one glass card, and the share glyph is drawn inline so people recognise the button they need to find. The single primary action returns straight to Today, because that is where a freshly installed app should land."
+      ]
+    },
+    notifications: {
+      title: "Notifications",
+      body: [
+        "The segmented control (All · Reminders · Streaks) actually filters, and items group under Today and Earlier the way iOS Notification Center does. Reminders and milestones differ in both glyph and tint.",
+        "A closing line — “That's everything from the last 7 days” — makes the end of the list feel intentional, in the same human voice the empty state would use."
+      ]
+    },
+    calendar: {
+      title: "Connect your calendar",
+      body: [
+        "Each provider is a grouped row with a status line and a right-aligned 44px action. Connected is shown with a checkmark plus the word “Connected”, not a green dot alone; Connect and Disconnect swap live in this demo.",
+        "“What gets written” uses check rows to make the promise concrete and reassuring, with <code>free</code> set as an accent-tinted token."
+      ]
+    }
+  };
+
+  var ORDER = ['welcome', 'signin', 'signup', 'library', 'form', 'today', 'dashboard', 'settings', 'pwa', 'notifications', 'calendar'];
+  var LABELS = {
+    welcome: 'Welcome', signin: 'Sign in', signup: 'Sign up', library: 'Library', form: 'Habit form',
+    today: 'Today', dashboard: 'Stats', settings: 'Settings', pwa: 'PWA install',
+    notifications: 'Notifications', calendar: 'Calendars'
+  };
+
+  var root = document.documentElement;
+  var phone = document.getElementById('phoneScreen');
+  var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+  var sceneNav = document.getElementById('sceneNav');
+  var notesEl = document.getElementById('notes');
+
+  function renderNotes(name) {
+    var n = NOTES[name];
+    if (!n) { notesEl.innerHTML = ''; return; }
+    var idx = ORDER.indexOf(name) + 1;
+    notesEl.innerHTML =
+      '<p class="eyebrow">Design notes <span class="idx">' + (idx < 10 ? '0' : '') + idx + ' / 11</span></p>' +
+      '<h2>' + n.title + '</h2>' +
+      n.body.map(function (p) { return '<p>' + p + '</p>'; }).join('') +
+      '<hr class="rule" />' +
+      '<h3>Direction 06 · Night Glass</h3>' +
+      '<div class="swatches">' +
+        '<div class="swatch"><span class="chip-c" style="background:#0b0d1a"></span><div><b>Dark bg</b>#0b0d1a</div></div>' +
+        '<div class="swatch"><span class="chip-c" style="background:#5eead4"></span><div><b>Dark accent</b>#5eead4</div></div>' +
+        '<div class="swatch"><span class="chip-c" style="background:#eef0f7"></span><div><b>Light bg</b>#eef0f7</div></div>' +
+        '<div class="swatch"><span class="chip-c" style="background:#0d7d72"></span><div><b>Light accent</b>#0d7d72</div></div>' +
+      '</div>' +
+      '<hr class="rule" />' +
+      '<ul class="principles">' +
+        '<li><svg class="i"><use href="#i-check"/></svg>Frosted surfaces over a quiet aurora; text sits on 55–80% opaque glass so contrast holds.</li>' +
+        '<li><svg class="i"><use href="#i-check"/></svg>Large titles collapse into a blurred nav bar on scroll.</li>' +
+        '<li><svg class="i"><use href="#i-check"/></svg>Inter, tabular numerals, 44px+ targets, 2px accent focus rings.</li>' +
+      '</ul>';
+  }
+
+  function go(name) {
+    if (!NOTES[name]) return;
+    screens.forEach(function (s) {
+      var on = s.getAttribute('data-screen') === name;
+      s.classList.toggle('active', on);
+      if (on) {
+        var sc = s.querySelector('.scroller');
+        if (sc) sc.scrollTop = 0;
+        s.classList.remove('scrolled');
+      }
+    });
+    phone.setAttribute('data-active', name);
+    Array.prototype.forEach.call(sceneNav.querySelectorAll('button'), function (b) {
+      var on = b.getAttribute('data-target') === name;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+    renderNotes(name);
+  }
+
+  // Scene nav
+  ORDER.forEach(function (name) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = LABELS[name];
+    b.setAttribute('data-target', name);
+    b.addEventListener('click', function () { go(name); });
+    sceneNav.appendChild(b);
+  });
+
+  // Collapsing large titles
+  screens.forEach(function (s) {
+    var sc = s.querySelector('.scroller');
+    if (!sc) return;
+    sc.addEventListener('scroll', function () {
+      s.classList.toggle('scrolled', sc.scrollTop > 30);
+    }, { passive: true });
+  });
+
+  // Today progress
+  var C = 150.8;
+  function updateProgress() {
+    var rows = document.querySelectorAll('[data-screen="today"] .habit');
+    var total = rows.length, done = 0;
+    Array.prototype.forEach.call(rows, function (r) { if (r.classList.contains('done')) done++; });
+    document.getElementById('ringBar').setAttribute('stroke-dashoffset', (C * (1 - done / total)).toFixed(1));
+    document.getElementById('ringNum').textContent = done;
+    document.getElementById('progTitle').textContent = done + ' of ' + total + ' done';
+    var left = total - done;
+    document.getElementById('progSub').textContent = left === 0
+      ? 'Everything logged for today.'
+      : left + (left === 1 ? ' habit' : ' habits') + ' left today. Tap a row to log it.';
+  }
+
+  // Library filtering
+  var libList = document.getElementById('libList');
+  var libEmpty = document.getElementById('libEmpty');
+  var libSearch = document.getElementById('libSearch');
+  var activeCat = 'All';
+  function fixFirst(group) {
+    var first = true;
+    Array.prototype.forEach.call(group.children, function (r) {
+      if (!r.classList.contains('row')) return;
+      if (r.hidden) { r.classList.remove('is-first'); return; }
+      r.classList.toggle('is-first', first);
+      first = false;
+    });
+  }
+  function filterLib() {
+    var q = libSearch.value.trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(libList.querySelectorAll('.tpl'), function (t) {
+      var cat = t.getAttribute('data-cat');
+      if (cat === 'custom') { t.hidden = false; return; }
+      var text = t.textContent.toLowerCase();
+      var ok = (activeCat === 'All' || cat === activeCat) && (!q || text.indexOf(q) !== -1);
+      t.hidden = !ok;
+      if (ok) shown++;
+    });
+    libEmpty.hidden = shown > 0;
+    fixFirst(libList);
+  }
+  libSearch.addEventListener('input', filterLib);
+
+  // Notifications filter
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="nfilter"]'), function (inp) {
+    inp.addEventListener('change', function () {
+      var v = inp.value;
+      Array.prototype.forEach.call(document.querySelectorAll('.notif-group'), function (g) {
+        Array.prototype.forEach.call(g.querySelectorAll('.row'), function (r) {
+          r.hidden = !(v === 'all' || r.getAttribute('data-kind') === v);
+        });
+        fixFirst(g);
+      });
+    });
+  });
+
+  // Unit echo in the form
+  var unitWords = { cups: 'cups a day', minutes: 'minutes a day', pages: 'pages a day', count: 'times a day' };
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="unit"]'), function (inp) {
+    inp.addEventListener('change', function () { document.getElementById('unitEcho').textContent = unitWords[inp.value]; });
+  });
+
+  // Delegated clicks
+  document.body.addEventListener('click', function (e) {
+    var t = e.target;
+
+    var goEl = t.closest('[data-go]');
+    if (goEl) {
+      e.preventDefault();
+      if (goEl.hasAttribute('data-name')) {
+        var nm = goEl.getAttribute('data-name');
+        var input = document.getElementById('habitName');
+        input.value = nm;
+      }
+      go(goEl.getAttribute('data-go'));
+      return;
+    }
+
+    var habit = t.closest('.habit[data-toggle]');
+    if (habit) {
+      var done = habit.classList.toggle('done');
+      habit.setAttribute('aria-pressed', done ? 'true' : 'false');
+      updateProgress();
+      return;
+    }
+
+    var sw = t.closest('.switch');
+    if (sw) {
+      sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+      return;
+    }
+
+    var chip = t.closest('.chip');
+    if (chip) {
+      Array.prototype.forEach.call(chip.parentElement.querySelectorAll('.chip'), function (c) { c.setAttribute('aria-pressed', 'false'); });
+      chip.setAttribute('aria-pressed', 'true');
+      activeCat = chip.getAttribute('data-cat');
+      filterLib();
+      return;
+    }
+
+    var step = t.closest('[data-step]');
+    if (step) {
+      var target = document.getElementById('habitTarget');
+      var v = (parseInt(target.value, 10) || 0) + parseInt(step.getAttribute('data-step'), 10);
+      target.value = Math.max(1, v);
+      return;
+    }
+
+    var cal = t.closest('[data-cal]');
+    if (cal) {
+      var row = cal.closest('.cal-row');
+      var meta = row.querySelector('.cal-meta');
+      var connected = row.getAttribute('data-connected') === 'true';
+      if (connected) {
+        row.setAttribute('data-connected', 'false');
+        meta.textContent = 'Not connected';
+        cal.textContent = 'Connect';
+        cal.className = 'btn btn-sm btn-primary';
+      } else {
+        row.setAttribute('data-connected', 'true');
+        meta.innerHTML = 'you@example.com<br><span class="status-ok"><svg class="i"><use href="#i-check"/></svg>Connected</span>';
+        cal.textContent = 'Disconnect';
+        cal.className = 'btn btn-sm btn-tinted';
+      }
+      return;
+    }
+  });
+
+  // Theme toggle (overrides prefers-color-scheme)
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var themeBtn = document.getElementById('themeToggle');
+  function effectiveTheme() {
+    var a = root.getAttribute('data-theme');
+    return a ? a : (mq.matches ? 'dark' : 'light');
+  }
+  function syncThemeButton() {
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    document.getElementById('themeLabel').textContent = next === 'light' ? 'Light' : 'Dark';
+    document.getElementById('themeIcon').innerHTML = '<use href="#i-' + (next === 'light' ? 'sun' : 'moon') + '"/>';
+    themeBtn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+  }
+  themeBtn.addEventListener('click', function () {
+    root.setAttribute('data-theme', effectiveTheme() === 'dark' ? 'light' : 'dark');
+    syncThemeButton();
+  });
+  if (mq.addEventListener) mq.addEventListener('change', syncThemeButton);
+  syncThemeButton();
+
+  // Boot
+  updateProgress();
+  go('welcome');
+})();
+</script>
+</body>
+</html>

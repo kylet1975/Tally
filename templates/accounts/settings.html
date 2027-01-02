@@ -45,7 +45,7 @@
       <div class="list-group">
         <div class="list-group__row">
           <span>Signed in as</span>
-          <span class="chev" style="color: var(--ink-soft);">{{ user.email }}</span>
+          <span class="list-group__value">{{ user.email }}</span>
         </div>
         <form method="post" action="{% url 'accounts:sign_out' %}" style="margin: 0;">
           {% csrf_token %}

@@ -81,8 +81,8 @@ def manifest(request):
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait",
-        "background_color": "#fbfaf7",
-        "theme_color": "#2f5d50",
+        "background_color": "#0b0d1a",
+        "theme_color": "#0b0d1a",
         "description": "Small habits, counted every day.",
         "icons": [
             {"src": icon_url("icon-192.png"), "sizes": "192x192", "type": "image/png", "purpose": "any"},

@@ -12,18 +12,31 @@
         <line x1="2"  y1="20" x2="21" y2="4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
       </svg>
       <h1 class="app-header-lg__title">Habits</h1>
+      <a class="app-header-lg__action" href="{% url 'habits:library' %}" aria-label="Add a habit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </a>
     </header>
 
     <div class="screen-inner">
-      <div class="today-strip">
-        <p class="today-strip__date">{{ today_date|date:"l, F j" }}</p>
-        <p class="today-strip__sub">
-          {% if total_today %}
-            {{ done_today }} of {{ total_today }} done today
-          {% else %}
-            No habits scheduled today
-          {% endif %}
-        </p>
+      {# The ring and count are re-derived in glass.js after each HTMX row swap. #}
+      <div class="today-strip" data-today-progress>
+        {% if total_today %}
+          <svg class="progress-ring" viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="progress-ring__track" cx="24" cy="24" r="20" pathLength="100" />
+            <circle class="progress-ring__fill" cx="24" cy="24" r="20" pathLength="100"
+                    style="stroke-dasharray: {% widthratio done_today total_today 100 %} 100" />
+          </svg>
+        {% endif %}
+        <div>
+          <p class="today-strip__date">{{ today_date|date:"l, F j" }}</p>
+          <p class="today-strip__sub" aria-live="polite">
+            {% if total_today %}
+              <span data-done>{{ done_today }}</span> of <span data-total>{{ total_today }}</span> done today
+            {% else %}
+              No habits scheduled today
+            {% endif %}
+          </p>
+        </div>
       </div>
 
       {% include "_partials/_messages.html" %}
@@ -47,8 +60,6 @@
           <a class="btn btn-primary" href="{% url 'habits:library' %}">Browse the habit library</a>
         </div>
       {% endif %}
-
-      <a class="btn" href="{% url 'habits:library' %}" style="margin-top: 12px;">+ Add a habit</a>
     </div>
   </div>
 

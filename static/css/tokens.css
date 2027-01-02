@@ -1,85 +1,187 @@
 /*
- * Design tokens — the shared color + type variables. Mirrors tally-demo.html.
- * Component CSS lives in per-screen files added in later phases.
+ * Design tokens — Night Glass. Source of truth for the look is
+ * design/ui-explorations/06-night-glass.html.
+ *
+ * Surfaces are translucent "glass" over an ambient aurora painted on
+ * body::before; components add the blur with backdrop-filter. The legacy
+ * names (--surface, --rule, --warn, ...) are kept as aliases so existing
+ * component rules pick up the new palette without renaming anything.
  */
 
 :root {
-  --bg: #fbfaf7;
-  --surface: #ffffff;
-  --surface-2: #f6f3ec;
-  --ink: #1a1a1a;
-  --ink-soft: #4a4a4a;
-  --muted: #6b6b6b;
-  --rule: #e6e2d9;
-  --accent: #2f5d50;
-  --accent-ink: #ffffff;
-  --accent-soft: #eaf1ee;
-  --warn: #a85a1a;
-  --warn-soft: #f6e9d8;
-  --danger: #a33a3a;
-  --code-bg: #f4f1ec;
-  --tag-bg: #f4ede0;
-  --tag-ink: #7a5a10;
-  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+  /* Base */
+  --bg: #eef0f7;
+  --ink: #0f1222;
+  --ink-soft: #363b55;
+  --muted: #5a607a;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+  /* Ambient aurora behind the glass */
+  --aurora-1: rgba(139, 124, 246, .30);
+  --aurora-2: rgba(32, 190, 168, .24);
+  --aurora-3: rgba(96, 150, 250, .20);
+
+  /* Glass */
+  --glass: rgba(255, 255, 255, .62);
+  --glass-strong: rgba(250, 251, 255, .82);
+  --glass-border: rgba(22, 26, 56, .07);
+  --glass-edge: rgba(255, 255, 255, .95);
+  --glass-blur: blur(22px) saturate(170%);
+  --hairline: rgba(22, 26, 56, .10);
+  --hairline-strong: rgba(22, 26, 56, .22);
+  --fill-quiet: rgba(22, 26, 56, .06);
+  --check-ring: rgba(22, 26, 56, .28);
+
+  /* Accent (teal) */
+  --accent: #0d7d72;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(13, 125, 114, .11);
+  --accent-line: rgba(13, 125, 114, .38);
+  --accent-glow: rgba(13, 125, 114, .38);
+
+  /* Status */
+  --streak: #9a4f0c;
+  --streak-soft: rgba(224, 130, 20, .15);
+  --danger: #c0332d;
+  --danger-soft: rgba(192, 51, 45, .10);
+
+  /* Heatmap levels */
+  --heat-0: rgba(22, 26, 56, .04);
+  --heat-1: rgba(13, 125, 114, .20);
+  --heat-2: rgba(13, 125, 114, .42);
+  --heat-3: rgba(13, 125, 114, .68);
+  --heat-4: #0d7d72;
+
+  --shadow: 0 1px 1px rgba(16, 20, 48, .04), 0 12px 30px -12px rgba(16, 20, 48, .22);
+  --toggle-off: rgba(22, 26, 56, .16);
+  --knob: #ffffff;
+
+  --radius: 18px;
+  --radius-sm: 13px;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
                "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --toggle-off: #d1d1d6;
+
+  /* Legacy aliases */
+  --surface: var(--glass);
+  --surface-2: var(--fill-quiet);
+  --rule: var(--hairline);
+  --border: var(--glass-border);
+  --line: var(--hairline);
+  --warn: var(--streak);
+  --warn-soft: var(--streak-soft);
+  --code-bg: var(--fill-quiet);
+  --tag-bg: var(--streak-soft);
+  --tag-ink: var(--streak);
+  --accent-contrast: var(--accent-ink);
 }
 
-/* Phase L: iOS-native dark palette. Values pulled from iOS 17 system
-   semantic colors — these are what an iPhone user's eye reads as
-   "native toggle" vs "generic green on black". */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #000000;
-    --surface: #1c1c1e;
-    --surface-2: #2c2c2e;
-    --ink: #ffffff;
-    --ink-soft: #ebebf5;
-    --muted: #8e8e93;
-    --rule: #38383a;
-    --accent: #30d158;
-    --accent-ink: #000000;
-    --accent-soft: #0c2814;
-    --warn: #ff9f0a;
-    --warn-soft: #2a1d08;
-    --danger: #ff453a;
-    --toggle-off: #39393d;
-    --code-bg: #2c2c2e;
-    --tag-bg: #2a1d08;
-    --tag-ink: #ffd60a;
-    --shadow: 0 1px 2px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.4);
+    --bg: #0b0d1a;
+    --ink: #eef0fb;
+    --ink-soft: #c8cbe0;
+    --muted: #9ca1bd;
+
+    --aurora-1: rgba(124, 108, 240, .40);
+    --aurora-2: rgba(45, 212, 191, .20);
+    --aurora-3: rgba(50, 74, 200, .32);
+
+    --glass: rgba(28, 32, 60, .55);
+    --glass-strong: rgba(18, 21, 42, .80);
+    --glass-border: rgba(255, 255, 255, .08);
+    --glass-edge: rgba(255, 255, 255, .07);
+    --hairline: rgba(255, 255, 255, .09);
+    --hairline-strong: rgba(255, 255, 255, .24);
+    --fill-quiet: rgba(255, 255, 255, .07);
+    --check-ring: rgba(255, 255, 255, .32);
+
+    --accent: #5eead4;
+    --accent-ink: #032a25;
+    --accent-soft: rgba(94, 234, 212, .12);
+    --accent-line: rgba(94, 234, 212, .40);
+    --accent-glow: rgba(94, 234, 212, .42);
+
+    --streak: #fcc27a;
+    --streak-soft: rgba(252, 194, 122, .14);
+    --danger: #ff8d84;
+    --danger-soft: rgba(255, 141, 132, .12);
+
+    --heat-0: rgba(255, 255, 255, .03);
+    --heat-1: rgba(94, 234, 212, .18);
+    --heat-2: rgba(94, 234, 212, .38);
+    --heat-3: rgba(94, 234, 212, .64);
+    --heat-4: #5eead4;
+
+    --shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 14px 34px -14px rgba(0, 0, 0, .7);
+    --toggle-off: rgba(255, 255, 255, .16);
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --ink: #ffffff;
-  --ink-soft: #ebebf5;
-  --muted: #8e8e93;
-  --rule: #38383a;
-  --accent: #30d158;
-  --accent-ink: #000000;
-  --accent-soft: #0c2814;
-  --warn: #ff9f0a;
-  --warn-soft: #2a1d08;
-  --danger: #ff453a;
-  --toggle-off: #39393d;
-  --code-bg: #2c2c2e;
-  --tag-bg: #2a1d08;
-  --tag-ink: #ffd60a;
-  --shadow: 0 1px 2px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.4);
+  --bg: #0b0d1a;
+  --ink: #eef0fb;
+  --ink-soft: #c8cbe0;
+  --muted: #9ca1bd;
+
+  --aurora-1: rgba(124, 108, 240, .40);
+  --aurora-2: rgba(45, 212, 191, .20);
+  --aurora-3: rgba(50, 74, 200, .32);
+
+  --glass: rgba(28, 32, 60, .55);
+  --glass-strong: rgba(18, 21, 42, .80);
+  --glass-border: rgba(255, 255, 255, .08);
+  --glass-edge: rgba(255, 255, 255, .07);
+  --hairline: rgba(255, 255, 255, .09);
+  --hairline-strong: rgba(255, 255, 255, .24);
+  --fill-quiet: rgba(255, 255, 255, .07);
+  --check-ring: rgba(255, 255, 255, .32);
+
+  --accent: #5eead4;
+  --accent-ink: #032a25;
+  --accent-soft: rgba(94, 234, 212, .12);
+  --accent-line: rgba(94, 234, 212, .40);
+  --accent-glow: rgba(94, 234, 212, .42);
+
+  --streak: #fcc27a;
+  --streak-soft: rgba(252, 194, 122, .14);
+  --danger: #ff8d84;
+  --danger-soft: rgba(255, 141, 132, .12);
+
+  --heat-0: rgba(255, 255, 255, .03);
+  --heat-1: rgba(94, 234, 212, .18);
+  --heat-2: rgba(94, 234, 212, .38);
+  --heat-3: rgba(94, 234, 212, .64);
+  --heat-4: #5eead4;
+
+  --shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 14px 34px -14px rgba(0, 0, 0, .7);
+  --toggle-off: rgba(255, 255, 255, .16);
 }
 
 * { box-sizing: border-box; }
+/* Only <html> paints the base colour: a body background would sit on top of
+   the body::before aurora and hide it. */
+html { background: var(--bg); }
 html, body {
-  background: var(--bg);
   color: var(--ink);
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
+  font-feature-settings: "cv11";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* Ambient aurora — the thing the glass blurs. Fixed so it doesn't scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 0% 0%, var(--aurora-1), transparent 70%),
+    radial-gradient(460px 420px at 100% 35%, var(--aurora-2), transparent 70%),
+    radial-gradient(560px 460px at 20% 105%, var(--aurora-3), transparent 70%);
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

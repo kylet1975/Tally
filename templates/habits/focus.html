@@ -117,7 +117,7 @@
           {% if not consequence.is_text_target %}
             <div class="list-group__row">
               <span>Grace period</span>
-              <span class="chev" style="color: var(--ink);">{{ consequence.grace_days }} day{{ consequence.grace_days|pluralize }}</span>
+              <span class="list-group__value list-group__value--strong">{{ consequence.grace_days }} day{{ consequence.grace_days|pluralize }}</span>
             </div>
           {% endif %}
         </div>

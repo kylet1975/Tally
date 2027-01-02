@@ -15,7 +15,7 @@
  * Served by a Django view at the origin root so its scope controls the whole app.
  */
 
-const CACHE_VERSION = "tally-v2";
+const CACHE_VERSION = "tally-v3";
 const PRECACHE_URLS = [
   "/today/",
   "/offline/",
@@ -24,6 +24,7 @@ const PRECACHE_URLS = [
   "{% static 'icons/tally-icon.svg' %}",
   "{% static 'icons/icon-192.png' %}",
   "{% static 'js/pwa.js' %}",
+  "{% static 'js/glass.js' %}",
   "https://unpkg.com/htmx.org@2.0.3",
   "https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js",
 ];

@@ -6,6 +6,9 @@
   <title>{% block title %}Tally{% endblock %}</title>
   {% load static %}
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}" />
   <link rel="stylesheet" href="{% static 'css/components.css' %}" />
 
@@ -13,18 +16,20 @@
   <link rel="manifest" href="{% url 'common:manifest' %}{% block manifest_qs %}{% endblock %}" />
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}" />
   <link rel="icon" type="image/svg+xml" href="{% static 'icons/tally-icon.svg' %}" />
-  <meta name="theme-color" content="#2f5d50" />
+  <meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b0d1a" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Tally" />
 
   {# --- Interactivity ------------------------------------------------- #}
   <script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
-  {# push.js must load before Alpine: it registers components on "alpine:init", which fires as soon as Alpine starts. #}
+  {# push.js and pwa.js must load before Alpine: they register components on "alpine:init", which fires as soon as Alpine starts. #}
   <script src="{% static 'js/push.js' %}" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
   <script src="{% static 'js/pwa.js' %}" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js" defer></script>
   <script src="{% static 'js/swipe.js' %}" defer></script>
+  <script src="{% static 'js/glass.js' %}" defer></script>
 
   <meta name="csrf-token" content="{{ csrf_token }}" />
   <meta name="vapid-public-key" content="{{ vapid_public_key }}" />
