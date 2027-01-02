@@ -1,41 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#2f5d50"/>
+  <!-- Night Glass app icon: five tally marks glowing teal on indigo glass.
+       Full-bleed square (the OS rounds the corners); the marks stay inside
+       the central 80% circle so the same art works as a maskable icon.
+       Source + alternatives: design/ui-explorations/app-icon.html -->
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d2250"/>
+      <stop offset="1" stop-color="#0b0d1a"/>
+    </linearGradient>
+    <radialGradient id="violet" cx=".12" cy=".08" r=".7">
+      <stop offset="0" stop-color="#7c6cf0" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#7c6cf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="teal" cx=".95" cy=".9" r=".65">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
 
-  <!-- arms: brain lifting the dumbbell overhead -->
-  <g stroke="#f6b8c8" stroke-width="20" stroke-linecap="round" fill="none">
-    <path d="M196 258 Q168 214 190 156"/>
-    <path d="M316 258 Q344 214 322 156"/>
-  </g>
+  <rect width="512" height="512" fill="url(#night)"/>
+  <rect width="512" height="512" fill="url(#violet)"/>
+  <rect width="512" height="512" fill="url(#teal)"/>
+  <rect width="512" height="512" fill="url(#sheen)"/>
 
-  <!-- dumbbell -->
-  <rect x="154" y="144" width="204" height="22" rx="11" fill="#e9eef0"/>
-  <rect x="124" y="112" width="32" height="86" rx="10" fill="#ffffff"/>
-  <rect x="102" y="126" width="24" height="58" rx="9" fill="#ffffff"/>
-  <rect x="356" y="112" width="32" height="86" rx="10" fill="#ffffff"/>
-  <rect x="386" y="126" width="24" height="58" rx="9" fill="#ffffff"/>
-  <!-- hands -->
-  <circle cx="190" cy="155" r="17" fill="#f6b8c8"/>
-  <circle cx="322" cy="155" r="17" fill="#f6b8c8"/>
-
-  <!-- brain: overlapping lobes -->
-  <g fill="#f6b8c8">
-    <circle cx="214" cy="268" r="50"/>
-    <circle cx="298" cy="268" r="50"/>
-    <circle cx="176" cy="316" r="50"/>
-    <circle cx="336" cy="316" r="50"/>
-    <circle cx="206" cy="362" r="46"/>
-    <circle cx="306" cy="362" r="46"/>
-    <circle cx="256" cy="332" r="62"/>
-  </g>
-
-  <!-- fissure and folds -->
-  <g stroke="#c9667f" stroke-width="10" stroke-linecap="round" fill="none">
-    <path d="M256 236 Q246 270 258 304 Q268 340 254 396"/>
-    <path d="M178 296 Q206 288 214 312"/>
-    <path d="M196 352 Q222 344 230 368"/>
-    <path d="M216 252 Q236 262 228 284"/>
-    <path d="M334 296 Q306 288 298 312"/>
-    <path d="M316 352 Q290 344 282 368"/>
-    <path d="M296 252 Q276 262 284 284"/>
+  <g stroke="#5eead4" stroke-width="32" stroke-linecap="round" filter="url(#glow)">
+    <line x1="184" y1="150" x2="184" y2="362"/>
+    <line x1="232" y1="150" x2="232" y2="362"/>
+    <line x1="280" y1="150" x2="280" y2="362"/>
+    <line x1="328" y1="150" x2="328" y2="362"/>
+    <line x1="140" y1="330" x2="372" y2="182"/>
   </g>
 </svg>
